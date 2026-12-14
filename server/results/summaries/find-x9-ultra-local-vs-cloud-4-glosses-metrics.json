@@ -1,0 +1,273 @@
+{
+  "P0": {
+    "condition": "P0",
+    "m2": {
+      "n": 114,
+      "p50": 24.9,
+      "p95": 39.68
+    },
+    "hand_events": 114,
+    "m3": {
+      "n": 1432,
+      "p50": 21.36,
+      "p95": 29.77
+    },
+    "words": {
+      "starts": 39,
+      "recognized": 26,
+      "first_n": 5,
+      "first_p50": 1265.79,
+      "first_p95": 1465.84,
+      "sub_n": 21,
+      "sub_p50": 85.91,
+      "sub_p95": 298.49
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 4,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 664.94,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 5,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 681.64,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 6,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 683.97,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 16,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 669.14,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 17,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 670.54,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        }
+      ],
+      "n": 5,
+      "p50": 670.54,
+      "p95": 683.97,
+      "mean": 674.05
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 988.11,
+      "rss_mib": 939.94,
+      "swap_mib": 222.56
+    }
+  },
+  "P1": {
+    "condition": "P1",
+    "m2": {
+      "n": 128,
+      "p50": 24.05,
+      "p95": 40.78
+    },
+    "hand_events": 128,
+    "m3": {
+      "n": 1427,
+      "p50": 21.41,
+      "p95": 29.69
+    },
+    "words": {
+      "starts": 38,
+      "recognized": 27,
+      "first_n": 5,
+      "first_p50": 1269.21,
+      "first_p95": 1451.78,
+      "sub_n": 22,
+      "sub_p50": 80.01,
+      "sub_p95": 301.86
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 44,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 5011.41,
+          "infer_ms": 4756.05,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 50,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 5091.7,
+          "infer_ms": 4773.63,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 53,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4935.59,
+          "infer_ms": 4757.36,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 55,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4940.97,
+          "infer_ms": 4755.29,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 57,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4986.16,
+          "infer_ms": 4768.8,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 4986.16,
+      "p95": 5091.7,
+      "mean": 4993.17
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 299.08,
+      "rss_mib": 374.1,
+      "swap_mib": 81.61
+    }
+  },
+  "P2": {
+    "condition": "P2",
+    "m2": {
+      "n": 120,
+      "p50": 25.19,
+      "p95": 44.48
+    },
+    "hand_events": 120,
+    "m3": {
+      "n_ret": 900,
+      "p50": 88,
+      "p95": 186,
+      "server_total_p50": 7.22,
+      "server_infer_p50": 4.04,
+      "server_infer_p95": 4.13,
+      "dropped": 517,
+      "stale": 2,
+      "bytes_up": 83621880,
+      "submitted": 902
+    },
+    "words": {
+      "starts": 40,
+      "recognized": 30,
+      "first_n": 5,
+      "first_p50": 1625.55,
+      "first_p95": 1759.3,
+      "sub_n": 25,
+      "sub_p50": 237.34,
+      "sub_p95": 597.73
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 28,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 5025.99,
+          "infer_ms": 4772.28,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 31,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 5097.78,
+          "infer_ms": 4764.39,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 35,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4998.17,
+          "infer_ms": 4782.6,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 37,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4971.45,
+          "infer_ms": 4755.4,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 42,
+          "glosses": "hungry water food thankyou",
+          "trigger": "manual",
+          "m5_ms": 5054.03,
+          "infer_ms": 4764.45,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 5025.99,
+      "p95": 5097.78,
+      "mean": 5029.48
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 309.62,
+      "rss_mib": 428.19,
+      "swap_mib": 57.25
+    }
+  }
+}

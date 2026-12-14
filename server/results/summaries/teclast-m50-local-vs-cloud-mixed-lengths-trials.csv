@@ -1,0 +1,45 @@
+group,batch,trial,selected,glosses,trigger,source,status,m5_ms,server_inference_ms
+P0,m50-p0-b1_20261128-205226,4,0,thankyou hungry water food,auto,local,generated,24849.5,
+P0,m50-p0-b1_20261128-205226,5,1,hungry water food thankyou,auto,local,generated,24479.33,
+P0,m50-p0-b2_20261128-210314,1,0,hungry water food thankyou,auto,local,generated,26380.2,
+P0,m50-p0-b2_20261128-210314,2,1,hungry water food thankyou,auto,local,generated,25099.97,
+P0,m50-p0-b2_20261128-210314,3,1,hungry water food thankyou,auto,local,generated,25081.55,
+P0,m50-p0-b2_20261128-210314,4,1,hungry water food thankyou,auto,local,generated,25160.55,
+P0,m50-p0-b2_20261128-210314,5,1,hungry water food thankyou,auto,local,generated,25119.56,
+P0,m50-p0-b2_20261128-210314,6,0,hungry water food thankyou,auto,,,,
+P0,m50-p0-test2_20261128-204953,3,0,hungry water food thankyou,auto,local,generated,27789.5,
+P0,m50-p0-test_20261128-204715,1,0,hungry water food thankyou,auto,local,fallback,34.1,
+P1,m50-p1-auth2_20261128-204317,1,0,hungry water food thankyou,auto,remote,generated,4860.1,4771.37
+P1,m50-p1-auth2_20261128-204317,2,1,hungry water food thankyou,auto,remote,generated,4876.5,4746.48
+P1,m50-p1-b1_20261128-211545,7,0,water food thankyou,auto,remote,generated,4138.4,4054.6
+P1,m50-p1-b1_20261128-211545,8,1,hungry water food thankyou,auto,remote,generated,4863.97,4772.84
+P1,m50-p1-b1_20261128-211545,9,1,hungry water food thankyou,auto,remote,generated,4854.02,4752.89
+P1,m50-p1-b1_20261128-211545,10,0,water food thankyou,auto,remote,generated,4128.2,4042.75
+P1,m50-p1-b1_20261128-211545,11,0,thankyou water food thankyou,auto,remote,generated,4387.3,4283.48
+P1,m50-p1-b2_20261128-212520,12,0,water food thankyou,auto,remote,generated,4120.6,4044.8
+P1,m50-p1-b2_20261128-212520,13,0,water food thankyou,auto,remote,generated,4158.9,4073.3
+P1,m50-p1-b2_20261128-212520,14,0,thankyou water food thankyou,auto,remote,generated,4433.1,4270.36
+P1,m50-p1-b3_20261128-213117,15,0,thankyou water food thankyou,auto,remote,generated,4353.0,4275.89
+P1,m50-p1-b3_20261128-213117,16,1,hungry water food thankyou,auto,remote,generated,4831.17,4750.03
+P1,m50-p1-b3_20261128-213117,17,1,hungry water food thankyou,auto,remote,generated,4846.22,4760.33
+P1,m50-p1-b3_20261128-213117,18,0,thankyou water food thankyou,auto,remote,generated,4383.2,4281.67
+P2,m50-p2-b1_20261128-224129,19,0,hungry water food thankyou,auto,remote,generated,4874.7,4726.76
+P2,m50-p2-b1_20261128-224129,20,0,water food thankyou,auto,remote,generated,4172.6,4042.39
+P2,m50-p2-b1_20261128-224129,21,0,water food thankyou,auto,remote,generated,4099.8,4034.72
+P2,m50-p2-b1_20261128-224129,22,0,water food thankyou,auto,remote,generated,4102.0,4024.68
+P2,m50-p2-b1_20261128-224129,23,0,water food thankyou,auto,remote,generated,4082.8,4026.46
+P2,m50-p2-b2_20261128-225110,24,0,thankyou water food thankyou,auto,remote,generated,4292.2,4242.31
+P2,m50-p2-b2_20261128-225110,26,0,water food thankyou,auto,remote,generated,4087.7,4023.18
+P2,m50-p2-b2_20261128-225110,27,0,water food thankyou,auto,remote,generated,4186.9,4036.04
+P2,m50-p2-b2_20261128-225110,29,0,thankyou water food thankyou,auto,remote,generated,4314.3,4263.65
+P2,m50-p2-b2_20261128-225110,31,0,water food thankyou,auto,remote,generated,4140.8,4019.51
+P2,m50-p2-b3_20261128-230716,1,0,water food thankyou,auto,remote,generated,4085.3,4033.61
+P2,m50-p2-b3_20261128-230716,2,0,please water food thankyou,auto,remote,generated,4396.5,4331.95
+P2,m50-p2-b3_20261128-230716,3,1,water food thankyou,auto,remote,generated,4172.97,4021.53
+P2,m50-p2-b3_20261128-230716,4,1,water food thankyou,auto,remote,generated,4056.2,4007.01
+P2,m50-p2-b3_20261128-230716,5,1,water food thankyou,auto,remote,generated,4066.17,4017.62
+P2,m50-p2-b3_20261128-230716,6,0,please water food thankyou,auto,remote,generated,4370.1,4320.1
+P2,m50-p2-b3_20261128-230716,7,1,water food thankyou,auto,remote,generated,4113.43,4014.73
+P2,m50-p2-b3_20261128-230716,8,0,please water food thankyou,auto,remote,generated,4433.3,4352.86
+P2,m50-p2-b3_20261128-230716,9,1,water food thankyou,auto,remote,generated,4069.82,4005.3
+P2,m50-p2-b3_20261128-230716,11,0,water food thankyou,auto,remote,generated,4069.5,4002.22

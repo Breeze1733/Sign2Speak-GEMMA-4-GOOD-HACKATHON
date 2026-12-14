@@ -1,0 +1,273 @@
+{
+  "P0": {
+    "condition": "P0",
+    "sequence": "hungry water food thankyou",
+    "m2": {
+      "n": 66,
+      "p50": 79.96,
+      "p95": 112.43
+    },
+    "m3": {
+      "n": 380,
+      "p50": 26.1,
+      "p95": 33.16
+    },
+    "words": {
+      "starts": 28,
+      "first_n": 5,
+      "first_p50": 848.75,
+      "first_p95": 1122.83,
+      "sub_n": 19,
+      "sub_p50": 255.63,
+      "sub_p95": 953.47
+    },
+    "m5": {
+      "rows": [
+        {
+          "batch": "m50-p0-b1_20261128-205226",
+          "trial": 5,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 24479.33,
+          "infer_ms": -1,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "batch": "m50-p0-b2_20261128-210314",
+          "trial": 2,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 25099.97,
+          "infer_ms": -1,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "batch": "m50-p0-b2_20261128-210314",
+          "trial": 3,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 25081.55,
+          "infer_ms": -1,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "batch": "m50-p0-b2_20261128-210314",
+          "trial": 4,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 25160.55,
+          "infer_ms": -1,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "batch": "m50-p0-b2_20261128-210314",
+          "trial": 5,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 25119.56,
+          "infer_ms": -1,
+          "status": "generated",
+          "source": "local"
+        }
+      ],
+      "n": 5,
+      "p50": 25099.97,
+      "p95": 25160.55,
+      "mean": 24988.19,
+      "infer_mean": null
+    },
+    "mem": {
+      "pss_mib": 876.85,
+      "rss_mib": 979.68,
+      "swap_mib": 0.07
+    },
+    "tokens_ok": true
+  },
+  "P1": {
+    "condition": "P1",
+    "sequence": "hungry water food thankyou",
+    "m2": {
+      "n": 60,
+      "p50": 78.99,
+      "p95": 113.19
+    },
+    "m3": {
+      "n": 391,
+      "p50": 25.94,
+      "p95": 32.87
+    },
+    "words": {
+      "starts": 25,
+      "first_n": 6,
+      "first_p50": 865.59,
+      "first_p95": 1109.22,
+      "sub_n": 15,
+      "sub_p50": 242.58,
+      "sub_p95": 1096.73
+    },
+    "m5": {
+      "rows": [
+        {
+          "batch": "m50-p1-auth2_20261128-204317",
+          "trial": 2,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4876.5,
+          "infer_ms": 4746.48,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p1-b1_20261128-211545",
+          "trial": 8,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4863.97,
+          "infer_ms": 4772.84,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p1-b1_20261128-211545",
+          "trial": 9,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4854.02,
+          "infer_ms": 4752.89,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p1-b3_20261128-213117",
+          "trial": 16,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4831.17,
+          "infer_ms": 4750.03,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p1-b3_20261128-213117",
+          "trial": 17,
+          "glosses": "hungry water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4846.22,
+          "infer_ms": 4760.33,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 4854.02,
+      "p95": 4876.5,
+      "mean": 4854.38,
+      "infer_mean": 4756.51
+    },
+    "mem": {
+      "pss_mib": 717.2,
+      "rss_mib": 681.79,
+      "swap_mib": 143.58
+    },
+    "tokens_ok": true
+  },
+  "P2": {
+    "condition": "P2",
+    "sequence": "water food thankyou",
+    "m2": {
+      "n": 68,
+      "p50": 78.58,
+      "p95": 136.58
+    },
+    "m3": {
+      "n_ret": 400,
+      "p50": 243,
+      "p95": 303,
+      "server_total_p50": 7.2,
+      "server_infer_p50": 4.04,
+      "server_infer_p95": 4.13,
+      "dropped": 57,
+      "stale": 5,
+      "submitted": 405,
+      "bytes_up": 35671752
+    },
+    "words": {
+      "starts": 27,
+      "first_n": 0,
+      "first_p50": null,
+      "first_p95": null,
+      "sub_n": 17,
+      "sub_p50": 460.76,
+      "sub_p95": 1268.95
+    },
+    "m5": {
+      "rows": [
+        {
+          "batch": "m50-p2-b3_20261128-230716",
+          "trial": 3,
+          "glosses": "water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4172.97,
+          "infer_ms": 4021.53,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p2-b3_20261128-230716",
+          "trial": 4,
+          "glosses": "water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4056.2,
+          "infer_ms": 4007.01,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p2-b3_20261128-230716",
+          "trial": 5,
+          "glosses": "water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4066.17,
+          "infer_ms": 4017.62,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p2-b3_20261128-230716",
+          "trial": 7,
+          "glosses": "water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4113.43,
+          "infer_ms": 4014.73,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "batch": "m50-p2-b3_20261128-230716",
+          "trial": 9,
+          "glosses": "water food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4069.82,
+          "infer_ms": 4005.3,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 4069.82,
+      "p95": 4172.97,
+      "mean": 4095.72,
+      "infer_mean": 4013.24
+    },
+    "mem": {
+      "pss_mib": 328.81,
+      "rss_mib": 434.9,
+      "swap_mib": 0.18
+    },
+    "tokens_ok": true
+  }
+}

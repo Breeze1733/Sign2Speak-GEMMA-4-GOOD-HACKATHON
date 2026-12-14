@@ -1,0 +1,466 @@
+{
+  "手机 P0": {
+    "condition": "P0",
+    "m2": {
+      "n": 124,
+      "p50": 24.87,
+      "p95": 38.2
+    },
+    "hand_events": 124,
+    "m3": {
+      "n": 1432,
+      "p50": 20.74,
+      "p95": 29.29
+    },
+    "words": {
+      "starts": 40,
+      "recognized": 29,
+      "first_n": 5,
+      "first_p50": 1390.08,
+      "first_p95": 1472.43,
+      "sub_n": 24,
+      "sub_p50": 54.71,
+      "sub_p95": 264.2
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 10,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 673.1,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 14,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 675.12,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 15,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 676.91,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 18,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 678.68,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        },
+        {
+          "trial": 40,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 666.71,
+          "infer_ms": -1,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "local"
+        }
+      ],
+      "n": 5,
+      "p50": 675.12,
+      "p95": 678.68,
+      "mean": 674.1
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 933.11,
+      "rss_mib": 880.87,
+      "swap_mib": 226.97
+    },
+    "matches": 5,
+    "submitted": 14
+  },
+  "电脑 P1": {
+    "condition": "P1",
+    "m2": {
+      "n": 128,
+      "p50": 22.46,
+      "p95": 38.32
+    },
+    "hand_events": 128,
+    "m3": {
+      "n": 1417,
+      "p50": 20.12,
+      "p95": 26.66
+    },
+    "words": {
+      "starts": 41,
+      "recognized": 29,
+      "first_n": 5,
+      "first_p50": 1272.77,
+      "first_p95": 1372.85,
+      "sub_n": 24,
+      "sub_p50": 72.52,
+      "sub_p95": 266.76
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 8,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 657.5,
+          "infer_ms": 566.08,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 11,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 693.04,
+          "infer_ms": 626.88,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 12,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 596.89,
+          "infer_ms": 569.82,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 13,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 552.1,
+          "infer_ms": 454.29,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 15,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 659.89,
+          "infer_ms": 609.14,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 657.5,
+      "p95": 693.04,
+      "mean": 631.88
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 329.65,
+      "rss_mib": 454.95,
+      "swap_mib": 40.1
+    },
+    "matches": 11,
+    "submitted": 22
+  },
+  "电脑 P2": {
+    "condition": "P2",
+    "m2": {
+      "n": 126,
+      "p50": 24.57,
+      "p95": 43.2
+    },
+    "hand_events": 126,
+    "m3": {
+      "n_ret": 1372,
+      "p50": 33,
+      "p95": 66,
+      "server_total_p50": 5.46,
+      "server_infer_p50": 3.92,
+      "server_infer_p95": 5.69,
+      "dropped": 13,
+      "stale": 0,
+      "bytes_up": 127200864,
+      "submitted": 1372
+    },
+    "words": {
+      "starts": 41,
+      "recognized": 27,
+      "first_n": 5,
+      "first_p50": 1299.82,
+      "first_p95": 1575.8,
+      "sub_n": 22,
+      "sub_p50": 95.09,
+      "sub_p95": 362.67
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 30,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 624.68,
+          "infer_ms": 579.6,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 31,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 797.27,
+          "infer_ms": 656.42,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 32,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 625.66,
+          "infer_ms": 509.57,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 33,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 695.07,
+          "infer_ms": 594,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 34,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 560.59,
+          "infer_ms": 481.16,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 625.66,
+      "p95": 797.27,
+      "mean": 660.65
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 341.58,
+      "rss_mib": 466.31,
+      "swap_mib": 41.34
+    },
+    "matches": 5,
+    "submitted": 8
+  },
+  "阿里云 P1": {
+    "condition": "P1",
+    "m2": {
+      "n": 128,
+      "p50": 24.31,
+      "p95": 38.66
+    },
+    "hand_events": 128,
+    "m3": {
+      "n": 1435,
+      "p50": 21.18,
+      "p95": 30.53
+    },
+    "words": {
+      "starts": 42,
+      "recognized": 29,
+      "first_n": 5,
+      "first_p50": 1421.82,
+      "first_p95": 1485.95,
+      "sub_n": 24,
+      "sub_p50": 63.24,
+      "sub_p95": 269.64
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 20,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 5010.15,
+          "infer_ms": 4807.59,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 21,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4906.65,
+          "infer_ms": 4758.79,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 23,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4945.75,
+          "infer_ms": 4777.98,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 24,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 5065.56,
+          "infer_ms": 4774.97,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 25,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4939.27,
+          "infer_ms": 4771.67,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 4945.75,
+      "p95": 5065.56,
+      "mean": 4973.48
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 941.95,
+      "rss_mib": 890.72,
+      "swap_mib": 226.55
+    },
+    "matches": 11,
+    "submitted": 21
+  },
+  "阿里云 P2": {
+    "condition": "P2",
+    "m2": {
+      "n": 134,
+      "p50": 24.19,
+      "p95": 43.81
+    },
+    "hand_events": 134,
+    "m3": {
+      "n_ret": 891,
+      "p50": 87,
+      "p95": 203,
+      "server_total_p50": 7.23,
+      "server_infer_p50": 4.06,
+      "server_infer_p95": 4.14,
+      "dropped": 516,
+      "stale": 3,
+      "bytes_up": 82871496,
+      "submitted": 894
+    },
+    "words": {
+      "starts": 37,
+      "recognized": 25,
+      "first_n": 5,
+      "first_p50": 1509.78,
+      "first_p95": 2040.15,
+      "sub_n": 20,
+      "sub_p50": 285.45,
+      "sub_p95": 549.31
+    },
+    "m5": {
+      "rows": [
+        {
+          "trial": 33,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4973.37,
+          "infer_ms": 4751.29,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 34,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4869.78,
+          "infer_ms": 4760.62,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 36,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4933.68,
+          "infer_ms": 4756.89,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 40,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "auto",
+          "m5_ms": 4889.68,
+          "infer_ms": 4753.15,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        },
+        {
+          "trial": 41,
+          "glosses": "hungry water sleep food thankyou",
+          "trigger": "manual",
+          "m5_ms": 4985.11,
+          "infer_ms": 4768.03,
+          "gen_call_ms": null,
+          "status": "generated",
+          "source": "remote"
+        }
+      ],
+      "n": 5,
+      "p50": 4933.68,
+      "p95": 4985.11,
+      "mean": 4930.32
+    },
+    "tokens_ok": true,
+    "mem": {
+      "pss_mib": 317.29,
+      "rss_mib": 436.18,
+      "swap_mib": 57.14
+    },
+    "matches": 5,
+    "submitted": 15
+  }
+}

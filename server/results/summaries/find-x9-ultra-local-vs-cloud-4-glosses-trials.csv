@@ -1,0 +1,54 @@
+group,batch,trial,selected,glosses,trigger,source,status,m5_ms,server_inference_ms
+P0,p0-b3_20261128-173807,13,0,hungry water boy food thankyou,manual,local,generated,668.7,
+P0,p0-b3_20261128-173807,14,0,hungry water sleep food thankyou,manual,local,generated,675.1,
+P0,p0-b3_20261128-173807,15,0,hungry water sleep food thankyou,manual,local,generated,676.9,
+P0,p0-b3_20261128-173807,16,1,hungry water food thankyou,manual,local,generated,669.14,
+P0,p0-b3_20261128-173807,17,1,hungry water food thankyou,manual,local,generated,670.54,
+P0,p0-b3_20261128-173807,18,0,hungry water sleep food thankyou,manual,local,generated,678.7,
+P0,p0-newclip-b2_20261128-173046,8,0,hungry water sleep food thankyou,manual,local,generated,1069.1,
+P0,p0-newclip-b2_20261128-173046,9,0,hungry water boy food thankyou,manual,local,generated,679.0,
+P0,p0-newclip-b2_20261128-173046,10,0,hungry water sleep food thankyou,manual,local,generated,673.1,
+P0,p0-newclip-b2_20261128-173046,11,0,thankyou hungry water sleep food thankyou,manual,local,generated,738.5,
+P0,p0-newclip_20261128-172148,3,0,hungry water boy food thankyou,manual,local,generated,710.9,
+P0,p0-newclip_20261128-172148,4,1,hungry water food thankyou,manual,local,generated,664.94,
+P0,p0-newclip_20261128-172148,5,1,hungry water food thankyou,manual,local,generated,681.64,
+P0,p0-newclip_20261128-172148,6,1,hungry water food thankyou,manual,local,generated,683.97,
+P1,p1-b1_20261128-174740,19,0,thankyou hungry water food thankyou,manual,remote,generated,5200.6,5010.42
+P1,p1-b1_20261128-174740,20,0,hungry water sleep food thankyou,manual,remote,generated,5010.1,4807.59
+P1,p1-b1_20261128-174740,21,0,hungry water sleep food thankyou,manual,remote,generated,4906.7,4758.79
+P1,p1-b1_20261128-174740,22,0,hungry water food thankyou,auto,remote,generated,4962.8,4750.72
+P1,p1-b1_20261128-174740,23,0,hungry water sleep food thankyou,manual,remote,generated,4945.7,4777.98
+P1,p1-b1_20261128-174740,24,0,hungry water sleep food thankyou,manual,remote,generated,5065.6,4774.97
+P1,p1-b2_20261128-175656,25,0,hungry water sleep food thankyou,manual,remote,generated,4939.3,4771.67
+P1,p1-b2_20261128-175656,26,0,hungry water sleep food thankyou,manual,remote,generated,5037.8,4768.34
+P1,p1-b3_20261128-195112,43,0,hungry water sleep food thankyou,manual,remote,generated,5038.1,4806.05
+P1,p1-b3_20261128-195112,44,1,hungry water food thankyou,manual,remote,generated,5011.41,4756.05
+P1,p1-b3_20261128-195112,45,0,hungry water sleep food thankyou,manual,remote,generated,5029.9,4768.09
+P1,p1-b3_20261128-195112,46,0,hungry water sleep food thankyou,manual,remote,generated,4836.4,4750.86
+P1,p1-b3_20261128-195112,47,0,hungry water boy food thankyou,manual,remote,generated,4880.5,4760.8
+P1,p1-b3_20261128-195112,48,0,thankyou hungry water food thankyou,manual,remote,generated,5175.2,4987.38
+P1,p1-b4_20261128-200027,49,0,thankyou hungry water sleep food thankyou,manual,remote,generated,5098.2,4831.89
+P1,p1-b4_20261128-200027,50,1,hungry water food thankyou,manual,remote,generated,5091.7,4773.63
+P1,p1-b4_20261128-200027,51,0,hungry water sleep food thankyou,manual,remote,generated,4932.5,4764.06
+P1,p1-b4_20261128-200027,52,0,hungry water sleep food thankyou,manual,remote,generated,4885.7,4755.17
+P1,p1-b4_20261128-200027,53,1,hungry water food thankyou,auto,remote,generated,4935.59,4757.36
+P1,p1-b4_20261128-200027,54,0,hungry water boy food thankyou,manual,remote,generated,4997.1,4777.35
+P1,p1-b5_20261128-200940,55,1,hungry water food thankyou,manual,remote,generated,4940.97,4755.29
+P1,p1-b5_20261128-200940,56,0,hungry water sleep food thankyou,auto,remote,generated,5063.7,4785.81
+P1,p1-b5_20261128-200940,57,1,hungry water food thankyou,auto,remote,generated,4986.16,4768.8
+P2,p2-b1_20261128-180057,27,0,hungry thankyou water food thankyou,manual,remote,generated,4864.1,4671.47
+P2,p2-b1_20261128-180057,28,1,hungry water food thankyou,manual,remote,generated,5025.99,4772.28
+P2,p2-b1_20261128-180057,29,0,hungry thankyou water food thankyou,manual,remote,generated,4913.3,4675.13
+P2,p2-b1_20261128-180057,30,0,hungry thankyou water sleep food thankyou,manual,remote,generated,5361.7,5206.24
+P2,p2-b1_20261128-180057,31,1,hungry water food thankyou,manual,remote,generated,5097.78,4764.39
+P2,p2-b1_20261128-180057,32,0,hungry thankyou water boy food thankyou,manual,remote,generated,4934.7,4752.27
+P2,p2-b2_20261128-181015,33,0,hungry water sleep food thankyou,manual,remote,generated,4973.4,4751.29
+P2,p2-b2_20261128-181015,34,0,hungry water sleep food thankyou,auto,remote,generated,4869.8,4760.62
+P2,p2-b2_20261128-181015,35,1,hungry water food thankyou,manual,remote,generated,4998.17,4782.6
+P2,p2-b2_20261128-181015,36,0,hungry water sleep food thankyou,auto,remote,generated,4933.7,4756.89
+P2,p2-b2_20261128-181015,37,1,hungry water food thankyou,manual,remote,generated,4971.45,4755.4
+P2,p2-b2_20261128-181015,38,0,thankyou hungry water sleep food thankyou,manual,remote,generated,4950.9,4833.17
+P2,p2-b3_20261128-181932,39,0,hungry thankyou water sleep food thankyou,manual,remote,generated,5307.1,5140.93
+P2,p2-b3_20261128-181932,40,0,hungry water sleep food thankyou,auto,remote,generated,4889.7,4753.15
+P2,p2-b3_20261128-181932,41,0,hungry water sleep food thankyou,manual,remote,generated,4985.1,4768.03
+P2,p2-b4_20261128-182444,42,1,hungry water food thankyou,manual,remote,generated,5054.03,4764.45

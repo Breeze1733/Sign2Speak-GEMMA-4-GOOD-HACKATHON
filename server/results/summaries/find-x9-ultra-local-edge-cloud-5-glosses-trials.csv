@@ -1,0 +1,89 @@
+group,batch,trial,selected,glosses,trigger,source,status,m5_ms,server_inference_ms,warm,gap_seconds
+手机 P0,p0-newclip_20261128-172148,3,0,hungry water boy food thankyou,manual,local,generated,710.919218,,0,
+手机 P0,p0-newclip_20261128-172148,4,0,hungry water food thankyou,manual,local,generated,664.939636,,1,75.683
+手机 P0,p0-newclip_20261128-172148,5,0,hungry water food thankyou,manual,local,generated,681.640937,,1,75.04
+手机 P0,p0-newclip_20261128-172148,6,0,hungry water food thankyou,manual,local,generated,683.96927,,1,75.948
+手机 P0,p0-newclip-b2_20261128-173046,8,0,hungry water sleep food thankyou,manual,local,generated,1069.132343,,0,336.491
+手机 P0,p0-newclip-b2_20261128-173046,9,0,hungry water boy food thankyou,manual,local,generated,679.008177,,1,75.911
+手机 P0,p0-newclip-b2_20261128-173046,10,1,hungry water sleep food thankyou,manual,local,generated,673.1,,1,74.98
+手机 P0,p0-newclip-b2_20261128-173046,11,0,thankyou hungry water sleep food thankyou,manual,local,generated,738.484687,,1,76.013
+手机 P0,p0-b3_20261128-173807,13,0,hungry water boy food thankyou,manual,local,generated,668.729583,,1,189.006
+手机 P0,p0-b3_20261128-173807,14,1,hungry water sleep food thankyou,manual,local,generated,675.12,,1,75.192
+手机 P0,p0-b3_20261128-173807,15,1,hungry water sleep food thankyou,manual,local,generated,676.91,,1,75.035
+手机 P0,p0-b3_20261128-173807,16,0,hungry water food thankyou,manual,local,generated,669.143386,,1,76.215
+手机 P0,p0-b3_20261128-173807,17,0,hungry water food thankyou,manual,local,generated,670.53776,,1,75.151
+手机 P0,p0-b3_20261128-173807,18,1,hungry water sleep food thankyou,manual,local,generated,678.68,,1,75.435
+手机 P0,edge-20261214/P0,38,0,hungry water food thankyou,manual,local,generated,8996.232027,,0,1393106.351
+手机 P0,edge-20261214/P0,39,0,hungry water food thankyou,manual,local,generated,696.62401,,1,53.425
+手机 P0,edge-20261214/P0,40,1,hungry water sleep food thankyou,manual,local,generated,666.71,,1,45.353
+电脑 P1,edge-20261214/P1,5,0,hungry water sleep food thankyou,manual,remote,generated,1198.434114,1046.16,0,
+电脑 P1,edge-20261214/P1,6,0,hungry water boy food thankyou,manual,remote,generated,750.978645,587.31,1,46.101
+电脑 P1,edge-20261214/P1,7,0,thankyou hungry water sleep food thankyou,manual,remote,generated,1404.928333,1290.01,1,45.221
+电脑 P1,edge-20261214/P1,8,1,hungry water sleep food thankyou,manual,remote,generated,657.5,566.08,1,46.625
+电脑 P1,edge-20261214/P1,9,0,hungry water boy food thankyou,manual,remote,generated,635.862552,515.85,1,45.383
+电脑 P1,edge-20261214/P1,10,0,hungry water boy food thankyou,manual,remote,generated,585.732083,513.35,1,45.412
+电脑 P1,edge-20261214/P1,11,1,hungry water sleep food thankyou,manual,remote,generated,693.04,626.88,1,45.296
+电脑 P1,edge-20261214/P1,12,1,hungry water sleep food thankyou,manual,remote,generated,596.89,569.82,1,45.445
+电脑 P1,edge-20261214/P1,13,1,hungry water sleep food thankyou,manual,remote,generated,552.1,454.29,1,45.283
+电脑 P1,edge-20261214/P1,14,0,hungry water food thankyou,manual,remote,generated,568.120364,489.42,1,45.347
+电脑 P1,edge-20261214/P1,15,1,hungry water sleep food thankyou,manual,remote,generated,659.89,609.14,1,45.272
+电脑 P1,edge-20261214/P1,16,0,hungry water sleep food thankyou,manual,remote,generated,701.40875,580.36,1,45.218
+电脑 P1,edge-20261214/P1,17,0,hungry water sleep food thankyou,manual,remote,generated,692.466614,596.29,1,45.168
+电脑 P1,edge-20261214/P1,18,0,hungry water boy food thankyou,auto,remote,generated,593.372656,486.62,1,42.697
+电脑 P1,edge-20261214/P1,19,0,hungry water sleep food thankyou,manual,remote,generated,745.17901,608.88,1,47.26
+电脑 P1,edge-20261214/P1,20,0,hungry water sleep food thankyou,manual,remote,generated,576.913906,490.91,1,45.331
+电脑 P1,edge-20261214/P1,21,0,hungry water food thankyou,manual,remote,generated,700.987187,614.18,1,45.238
+电脑 P1,edge-20261214/P1,22,0,thankyou hungry water boy food thankyou,manual,remote,generated,525.901458,474.22,1,45.337
+电脑 P1,edge-20261214/P1,23,0,hungry water food thankyou,manual,remote,generated,630.193281,499.06,1,45.357
+电脑 P1,edge-20261214/P1,24,0,hungry water sleep food thankyou,manual,remote,generated,715.416458,580.62,1,45.892
+电脑 P1,edge-20261214/P1,25,0,hungry water sleep food thankyou,manual,remote,generated,717.393177,615.38,1,45.363
+电脑 P1,edge-20261214/P1,26,0,hungry water food thankyou,manual,remote,generated,741.899114,639.79,1,45.34
+电脑 P1,edge-20261214/P1,27,0,hungry water food thankyou,manual,remote,generated,542.946145,466.25,1,45.359
+电脑 P2,edge-20261214/P2,28,0,hungry water sleep food thankyou,manual,remote,generated,701.429948,565.49,0,
+电脑 P2,edge-20261214/P2,29,0,hungry water food thankyou,manual,remote,generated,635.03901,591.71,1,45.315
+电脑 P2,edge-20261214/P2,30,1,hungry water sleep food thankyou,manual,remote,generated,624.68,579.6,1,72.623
+电脑 P2,edge-20261214/P2,31,1,hungry water sleep food thankyou,manual,remote,generated,797.27,656.42,1,45.909
+电脑 P2,edge-20261214/P2,32,1,hungry water sleep food thankyou,manual,remote,generated,625.66,509.57,1,45.536
+电脑 P2,edge-20261214/P2,33,1,hungry water sleep food thankyou,manual,remote,generated,695.07,594,1,45.293
+电脑 P2,edge-20261214/P2,34,1,hungry water sleep food thankyou,manual,remote,generated,560.59,481.16,1,45.301
+电脑 P2,edge-20261214/P2,35,0,hungry water boy food thankyou,manual,remote,generated,620.38651,551.38,1,45.299
+电脑 P2,edge-20261214/P2,36,0,thankyou hungry water sleep food thankyou,manual,remote,generated,753.28375,617.67,1,45.331
+阿里云 P1,p1-b1_20261128-174740,19,0,thankyou hungry water food thankyou,manual,remote,generated,5200.595623,5010.42,0,
+阿里云 P1,p1-b1_20261128-174740,20,1,hungry water sleep food thankyou,manual,remote,generated,5010.15,4807.59,1,75.655
+阿里云 P1,p1-b1_20261128-174740,21,1,hungry water sleep food thankyou,manual,remote,generated,4906.65,4758.79,1,75.062
+阿里云 P1,p1-b1_20261128-174740,22,0,hungry water food thankyou,auto,remote,generated,4962.801822,4750.72,1,64.957
+阿里云 P1,p1-b1_20261128-174740,23,1,hungry water sleep food thankyou,manual,remote,generated,4945.75,4777.98,1,83.795
+阿里云 P1,p1-b1_20261128-174740,24,1,hungry water sleep food thankyou,manual,remote,generated,5065.56,4774.97,1,75.044
+阿里云 P1,p1-b2_20261128-175656,25,1,hungry water sleep food thankyou,manual,remote,generated,4939.27,4771.67,1,180.861
+阿里云 P1,p1-b2_20261128-175656,26,0,hungry water sleep food thankyou,manual,remote,generated,5037.811769,4768.34,1,74.858
+阿里云 P1,p1-b3_20261128-195112,43,0,hungry water sleep food thankyou,manual,remote,generated,5038.09578,4806.05,0,6780.163
+阿里云 P1,p1-b3_20261128-195112,44,0,hungry water food thankyou,manual,remote,generated,5011.409321,4756.05,1,74.97
+阿里云 P1,p1-b3_20261128-195112,45,0,hungry water sleep food thankyou,manual,remote,generated,5029.922446,4768.09,1,74.835
+阿里云 P1,p1-b3_20261128-195112,46,0,hungry water sleep food thankyou,manual,remote,generated,4836.411144,4750.86,1,75.48
+阿里云 P1,p1-b3_20261128-195112,47,0,hungry water boy food thankyou,manual,remote,generated,4880.478384,4760.8,1,75.5
+阿里云 P1,p1-b3_20261128-195112,48,0,thankyou hungry water food thankyou,manual,remote,generated,5175.224685,4987.38,1,75.897
+阿里云 P1,p1-b4_20261128-200027,49,0,thankyou hungry water sleep food thankyou,manual,remote,generated,5098.168957,4831.89,1,178.258
+阿里云 P1,p1-b4_20261128-200027,50,0,hungry water food thankyou,manual,remote,generated,5091.702394,4773.63,1,74.77
+阿里云 P1,p1-b4_20261128-200027,51,0,hungry water sleep food thankyou,manual,remote,generated,4932.499842,4764.06,1,75.22
+阿里云 P1,p1-b4_20261128-200027,52,0,hungry water sleep food thankyou,manual,remote,generated,4885.732498,4755.17,1,75.609
+阿里云 P1,p1-b4_20261128-200027,53,0,hungry water food thankyou,auto,remote,generated,4935.591769,4757.36,1,64.048
+阿里云 P1,p1-b4_20261128-200027,54,0,hungry water boy food thankyou,manual,remote,generated,4997.063331,4777.35,1,85.546
+阿里云 P1,p1-b5_20261128-200940,55,0,hungry water food thankyou,manual,remote,generated,4940.966821,4755.29,1,177.518
+阿里云 P1,p1-b5_20261128-200940,56,0,hungry water sleep food thankyou,auto,remote,generated,5063.725415,4785.81,1,63.982
+阿里云 P1,p1-b5_20261128-200940,57,0,hungry water food thankyou,auto,remote,generated,4986.161613,4768.8,1,75.646
+阿里云 P2,p2-b1_20261128-180057,27,0,hungry thankyou water food thankyou,manual,remote,generated,4864.143332,4671.47,0,
+阿里云 P2,p2-b1_20261128-180057,28,0,hungry water food thankyou,manual,remote,generated,5025.990936,4772.28,1,75.314
+阿里云 P2,p2-b1_20261128-180057,29,0,hungry thankyou water food thankyou,manual,remote,generated,4913.29005,4675.13,1,75.172
+阿里云 P2,p2-b1_20261128-180057,30,0,hungry thankyou water sleep food thankyou,manual,remote,generated,5361.676144,5206.24,1,75.845
+阿里云 P2,p2-b1_20261128-180057,31,0,hungry water food thankyou,manual,remote,generated,5097.782082,4764.39,1,75.42
+阿里云 P2,p2-b1_20261128-180057,32,0,hungry thankyou water boy food thankyou,manual,remote,generated,4934.67703,4752.27,1,75.412
+阿里云 P2,p2-b2_20261128-181015,33,1,hungry water sleep food thankyou,manual,remote,generated,4973.37,4751.29,1,181.73
+阿里云 P2,p2-b2_20261128-181015,34,1,hungry water sleep food thankyou,auto,remote,generated,4869.78,4760.62,1,64.214
+阿里云 P2,p2-b2_20261128-181015,35,0,hungry water food thankyou,manual,remote,generated,4998.173331,4782.6,1,84.457
+阿里云 P2,p2-b2_20261128-181015,36,1,hungry water sleep food thankyou,auto,remote,generated,4933.68,4756.89,1,64.684
+阿里云 P2,p2-b2_20261128-181015,37,0,hungry water food thankyou,manual,remote,generated,4971.453227,4755.4,1,85.869
+阿里云 P2,p2-b2_20261128-181015,38,0,thankyou hungry water sleep food thankyou,manual,remote,generated,4950.906717,4833.17,1,75.506
+阿里云 P2,p2-b3_20261128-181932,39,0,hungry thankyou water sleep food thankyou,manual,remote,generated,5307.108383,5140.93,1,181.801
+阿里云 P2,p2-b3_20261128-181932,40,1,hungry water sleep food thankyou,auto,remote,generated,4889.68,4753.15,1,64.199
+阿里云 P2,p2-b3_20261128-181932,41,1,hungry water sleep food thankyou,manual,remote,generated,4985.11,4768.03,1,86.739
+阿里云 P2,p2-b4_20261128-182444,42,0,hungry water food thankyou,manual,remote,generated,5054.032759,4764.45,1,159.986
