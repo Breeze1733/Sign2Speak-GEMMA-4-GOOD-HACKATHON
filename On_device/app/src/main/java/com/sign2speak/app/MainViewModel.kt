@@ -43,8 +43,7 @@ data class AppState(
     val style: String = "friendly",
     val isTranslating: Boolean = false,
     val pipelineMode: String = "p0",          // p0 local | p1 remote G2T | p2 remote M3+G2T
-    val remoteUrl: String = "",
-    val remoteHasToken: Boolean = false,
+    val edge: Boolean = false,
     val lastSource: String = "",             // local | remote | local_fallback
     val lastStatus: String = "",
     val lastM3Status: String = "off",        // off | starting | ready | ok 18ms | busy | timeout ...
@@ -82,7 +81,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ── P0/P1 translation selection ───────────────────────────────────────────
     private val localGlossToText: LocalGlossToText by lazy { LocalGlossToText(gloss2Text) }
     private val configStore: TranslationConfigStore by lazy { TranslationConfigStore(application) }
-    private lateinit var storedConfig: StoredTranslationConfig
+    @Volatile private lateinit var storedConfig: StoredTranslationConfig
     /** Serialises translations so sentences are produced/displayed in submission order. */
     private val translationMutex = Mutex()
     private val appSessionId  = UUID.randomUUID().toString().take(8)
@@ -119,8 +118,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update {
             it.copy(
                 pipelineMode    = storedConfig.pipelineMode,
-                remoteUrl       = storedConfig.remoteUrl,
-                remoteHasToken  = storedConfig.remoteToken.isNotBlank(),
+                edge            = storedConfig.edge,
                 lastM3Status    = if (storedConfig.pipelineMode == "p2") "starting" else "off",
             )
         }
@@ -224,20 +222,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Saves the remote endpoint. Pass a blank token to keep the existing one. */
-    fun updateRemoteSettings(url: String, token: String?) {
-        val newToken = token?.takeIf { it.isNotBlank() } ?: storedConfig.remoteToken
-        storedConfig = storedConfig.copy(remoteUrl = url.trim(), remoteToken = newToken)
-        configStore.saveRemote(storedConfig.remoteUrl, storedConfig.remoteToken)
-        _state.update {
-            it.copy(
-                remoteUrl      = storedConfig.remoteUrl,
-                remoteHasToken = storedConfig.remoteToken.isNotBlank(),
-            )
+    fun updateRemoteSettings(edge: Boolean, url: String, token: String) {
+        val previous = configStore.load(edge)
+        val newToken = token.trim().ifBlank {
+            if (url.trim() == previous.remoteUrl) previous.remoteToken else ""
         }
+        configStore.saveRemote(edge, url.trim(), newToken)
+        val next = configStore.load()
+        if (next != storedConfig && next.pipelineMode != "p0") clearBuffer()
+        storedConfig = next
+        _state.update { it.copy(edge = edge) }
     }
 
-    fun remoteSettingsForDialog(): Pair<String, Boolean> =
-        storedConfig.remoteUrl to storedConfig.remoteToken.isNotBlank()
+    fun remoteSettingsForDialog(edge: Boolean): Pair<String, Boolean> =
+        configStore.load(edge).let { it.remoteUrl to it.remoteToken.isNotBlank() }
 
     /** Pipeline-thread only. Creates the controller matching the current mode. */
     private fun ensureController(mode: String): RecognitionController {
@@ -247,9 +245,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val created: RecognitionController = when (mode) {
             "p2" -> RemoteRecognitionController(
                 configProvider = {
+                    val target = storedConfig
                     RemoteRecognitionConfig(
-                        baseUrl = storedConfig.remoteUrl,
-                        token = storedConfig.remoteToken,
+                        baseUrl = target.remoteUrl,
+                        token = target.remoteToken,
                         modelVersion = classifierVersion,
                     )
                 },
@@ -566,10 +565,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
 
+        val target = storedConfig
         val remote = RemoteGlossToText(
             RemoteConfig(
-                url          = storedConfig.remoteUrl,
-                token        = storedConfig.remoteToken,
+                url          = target.remoteUrl,
+                token        = target.remoteToken,
                 modelVersion = BuildConfig.REMOTE_MODEL_VERSION,
             )
         )

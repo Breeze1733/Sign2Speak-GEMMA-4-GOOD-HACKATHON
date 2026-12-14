@@ -1,5 +1,17 @@
 package com.sign2speak.app.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.sign2speak.app.RemoteConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
@@ -273,6 +285,7 @@ fun CameraScreen(
                     onOpenClips = { showClipsDialog = true },
                 )
                 TranslationModePanel(
+                    edge         = state.edge,
                     mode         = state.pipelineMode,
                     lastSource   = state.lastSource,
                     lastStatus   = state.lastStatus,
@@ -335,11 +348,11 @@ fun CameraScreen(
 
             if (showRemoteDialog) {
                 RemoteSettingsDialog(
-                    initialUrl = state.remoteUrl,
-                    hasToken   = state.remoteHasToken,
+                    initialEdge = state.edge,
+                    profile = viewModel::remoteSettingsForDialog,
                     onDismiss  = { showRemoteDialog = false },
-                    onSave     = { url, token ->
-                        viewModel.updateRemoteSettings(url, token)
+                    onSave     = { edge, url, token ->
+                        viewModel.updateRemoteSettings(edge, url, token)
                         showRemoteDialog = false
                     },
                 )
@@ -780,6 +793,7 @@ private fun HeardTextPanel(text: String, isListening: Boolean, modifier: Modifie
 
 @Composable
 private fun TranslationModePanel(
+    edge         : Boolean,
     mode         : String,
     lastSource   : String,
     lastStatus   : String,
@@ -807,7 +821,7 @@ private fun TranslationModePanel(
                     .clickable { onConfigure() }
                     .padding(horizontal = 7.dp, vertical = 4.dp),
             ) {
-                Text("CFG", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(if (edge) "CFG · PC" else "CFG · Cloud", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (lastSource.isNotEmpty()) {
@@ -860,19 +874,34 @@ private fun ModeChip(
 
 @Composable
 private fun RemoteSettingsDialog(
-    initialUrl: String,
-    hasToken  : Boolean,
+    initialEdge: Boolean,
+    profile: (Boolean) -> Pair<String, Boolean>,
     onDismiss : () -> Unit,
-    onSave    : (url: String, token: String) -> Unit,
+    onSave    : (Boolean, String, String) -> Unit,
 ) {
-    var url   by remember { mutableStateOf(initialUrl) }
-    var token by remember { mutableStateOf("") }
+    var edge by remember { mutableStateOf(initialEdge) }
+    val (initialUrl, hasToken) = remember(edge) { profile(edge) }
+    var url by remember(edge) { mutableStateOf(initialUrl) }
+    var token by remember(edge) { mutableStateOf("") }
+    var status by remember(edge, url) { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val base = RemoteConfig(url, "").baseUrl()
+    val valid = runCatching {
+        val endpoint = URL(base)
+        endpoint.protocol in listOf("http", "https") && endpoint.host.isNotBlank() &&
+            endpoint.userInfo == null && endpoint.query == null && endpoint.ref == null
+    }.getOrDefault(false)
+    val keep = hasToken && url.trim() == initialUrl
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("P1/P2 remote service") },
+        title = { Text("P1/P2 server") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ModeChip("Alibaba Cloud", !edge, Color(0xFF00695C)) { edge = false }
+                    ModeChip("Local PC", edge, Color(0xFF00695C)) { edge = true }
+                }
                 OutlinedTextField(
                     value         = url,
                     onValueChange = { url = it },
@@ -882,23 +911,47 @@ private fun RemoteSettingsDialog(
                 OutlinedTextField(
                     value         = token,
                     onValueChange = { token = it },
-                    label         = { Text(if (hasToken) "Token (blank = keep)" else "Token") },
+                    label         = { Text(if (keep) "Token (blank = keep)" else "Token") },
+                    visualTransformation = PasswordVisualTransformation(),
                     singleLine    = true,
                 )
-                Text(
-                    "P1: POST /translate · P2: POST /recognize\nBearer token · cleartext HTTP",
-                    color = Gray,
-                    fontSize = 11.sp,
-                )
+                TextButton(enabled = valid && status != "Checking…", onClick = {
+                    status = "Checking…"
+                    scope.launch { status = checkServer(base) }
+                }) { Text("CHECK SERVER") }
+                Text(status.ifEmpty { "Checks model readiness only. Use HTTP on trusted networks." },
+                    fontSize = 12.sp)
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(url, token) }) { Text("SAVE") }
+            TextButton(enabled = valid && (keep || token.isNotBlank() || !edge && !hasToken),
+                onClick = { onSave(edge, url, token) }) { Text("SAVE") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("CANCEL") }
         },
     )
+}
+
+private suspend fun checkServer(base: String): String = withContext(Dispatchers.IO) {
+    try {
+        val start = android.os.SystemClock.elapsedRealtime()
+        val conn = URL("$base/healthz").openConnection() as HttpURLConnection
+        try {
+            conn.connectTimeout = 3000
+            conn.readTimeout = 3000
+            conn.instanceFollowRedirects = false
+            val health = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+            val elapsed = android.os.SystemClock.elapsedRealtime() - start
+            val g2t = if (health.optBoolean("model_loaded")) health.optString("backend").uppercase() else "not ready"
+            val m3 = if (health.optBoolean("classifier_loaded")) "ready" else "not ready"
+            "M5: $g2t · M3: $m3 · HTTP: $elapsed ms"
+        } finally {
+            conn.disconnect()
+        }
+    } catch (e: Exception) {
+        "Health check failed: ${e.javaClass.simpleName}"
+    }
 }
 
 // ─── Local clip library (bypasses the system file picker) ────────────────────

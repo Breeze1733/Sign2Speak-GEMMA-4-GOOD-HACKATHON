@@ -7,21 +7,25 @@ data class StoredTranslationConfig(
     val pipelineMode: String,   // "p0" | "p1" | "p2"
     val remoteUrl: String,
     val remoteToken: String,
+    val edge: Boolean,
 )
 
 class TranslationConfigStore(context: Context) {
 
     private val prefs = context.getSharedPreferences("s2s_translation", Context.MODE_PRIVATE)
 
-    fun load(): StoredTranslationConfig {
+    fun load(edge: Boolean = prefs.getBoolean("use_edge", false)): StoredTranslationConfig {
         val stored = prefs.getString(KEY_PIPELINE_MODE, null)
         val mode = if (stored != null) normalize(stored) else migrateLegacy(
             prefs.getString(KEY_LEGACY_MODE, null)
         )
         return StoredTranslationConfig(
             pipelineMode = mode,
-            remoteUrl = prefs.getString(KEY_URL, BuildConfig.REMOTE_URL) ?: BuildConfig.REMOTE_URL,
-            remoteToken = prefs.getString(KEY_TOKEN, BuildConfig.REMOTE_TOKEN) ?: BuildConfig.REMOTE_TOKEN,
+            edge = edge,
+            remoteUrl = if (edge) prefs.getString("edge_url", "").orEmpty()
+                        else prefs.getString(KEY_URL, BuildConfig.REMOTE_URL).orEmpty(),
+            remoteToken = if (edge) prefs.getString("edge_token", "").orEmpty()
+                          else prefs.getString(KEY_TOKEN, BuildConfig.REMOTE_TOKEN).orEmpty(),
         )
     }
 
@@ -34,8 +38,10 @@ class TranslationConfigStore(context: Context) {
             .apply()
     }
 
-    fun saveRemote(url: String, token: String) {
-        prefs.edit().putString(KEY_URL, url).putString(KEY_TOKEN, token).apply()
+    fun saveRemote(edge: Boolean, url: String, token: String) {
+        prefs.edit().putBoolean("use_edge", edge)
+            .putString(if (edge) "edge_url" else KEY_URL, url)
+            .putString(if (edge) "edge_token" else KEY_TOKEN, token).apply()
     }
 
     private fun normalize(mode: String): String = when (mode) {
