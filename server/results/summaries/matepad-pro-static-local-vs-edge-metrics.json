@@ -1,0 +1,254 @@
+{
+  "P0": {
+    "fixed": {
+      "m5": {
+        "count": 5,
+        "p50": 5209.76,
+        "p95": 5233.32,
+        "mean": 5211.83
+      },
+      "values": [
+        5199.202083,
+        5209.755207,
+        5233.321354,
+        5205.73802,
+        5211.109374
+      ],
+      "server": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "mean": null
+      },
+      "other": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "mean": null
+      },
+      "texts": {
+        "I am hungry. Can I have some water and food? Thank you.": 5
+      },
+      "memory_mib": {
+        "pss": 2592.53,
+        "rss": 2688.29,
+        "swap": 0.2
+      }
+    },
+    "video": {
+      "m2": {
+        "count": 64,
+        "p50": 77.18,
+        "p95": 158.86,
+        "mean": 91.06
+      },
+      "m3": {
+        "count": 275,
+        "p50": 28.38,
+        "p95": 39.28,
+        "mean": 27.51
+      },
+      "m3_server": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "mean": null
+      },
+      "dropped": 0,
+      "stale": 0,
+      "up_bytes": 0,
+      "submitted": 0,
+      "matched": 0,
+      "recognized": 0,
+      "glosses": [
+        "未提交",
+        "未提交",
+        "未提交",
+        "未提交",
+        "未提交"
+      ],
+      "memory_mib": {
+        "pss": 2621.17,
+        "rss": 2715.21,
+        "swap": 0.2
+      },
+      "confidence_max": 0.4827524,
+      "threshold_count": 0,
+      "evaluated": 275,
+      "interval_ms": {
+        "count": 254,
+        "p50": 306.65,
+        "p95": 1660.8,
+        "mean": 439.4
+      }
+    }
+  },
+  "P1": {
+    "fixed": {
+      "m5": {
+        "count": 5,
+        "p50": 612.79,
+        "p95": 768.52,
+        "mean": 654.87
+      },
+      "values": [
+        768.522396,
+        612.7875,
+        732.676041,
+        611.891146,
+        548.489584
+      ],
+      "server": {
+        "count": 5,
+        "p50": 575.6,
+        "p95": 662.7,
+        "mean": 572.83
+      },
+      "other": {
+        "count": 5,
+        "p50": 88.73,
+        "p95": 128.89,
+        "mean": 82.05
+      },
+      "texts": {
+        "I am hungry. Could I have some food and water, please? Thank you.": 5
+      },
+      "memory_mib": {
+        "pss": 2711.02,
+        "rss": 2803.68,
+        "swap": 15.37
+      }
+    },
+    "video": {
+      "m2": {
+        "count": 54,
+        "p50": 80.16,
+        "p95": 155.56,
+        "mean": 94.61
+      },
+      "m3": {
+        "count": 267,
+        "p50": 31.74,
+        "p95": 39.86,
+        "mean": 30.9
+      },
+      "m3_server": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "mean": null
+      },
+      "dropped": 0,
+      "stale": 0,
+      "up_bytes": 0,
+      "submitted": 0,
+      "matched": 0,
+      "recognized": 0,
+      "glosses": [
+        "未提交",
+        "未提交",
+        "未提交",
+        "未提交",
+        "未提交"
+      ],
+      "memory_mib": {
+        "pss": 523.71,
+        "rss": 627.69,
+        "swap": 6.35
+      },
+      "confidence_max": 0.49051684,
+      "threshold_count": 0,
+      "evaluated": 267,
+      "interval_ms": {
+        "count": 247,
+        "p50": 306.9,
+        "p95": 1756.03,
+        "mean": 442.81
+      }
+    }
+  },
+  "P2": {
+    "fixed": {
+      "m5": {
+        "count": 5,
+        "p50": 657.16,
+        "p95": 710.88,
+        "mean": 660.19
+      },
+      "values": [
+        657.161459,
+        710.881771,
+        599.345833,
+        653.453646,
+        680.099479
+      ],
+      "server": {
+        "count": 5,
+        "p50": 567.17,
+        "p95": 629.94,
+        "mean": 561.76
+      },
+      "other": {
+        "count": 5,
+        "p50": 91.12,
+        "p95": 135.95,
+        "mean": 98.42
+      },
+      "texts": {
+        "I am hungry. Could I have some food and water, please? Thank you.": 5
+      },
+      "memory_mib": {
+        "pss": 488.27,
+        "rss": 590.07,
+        "swap": 6.42
+      }
+    },
+    "video": {
+      "m2": {
+        "count": 62,
+        "p50": 81.06,
+        "p95": 162.33,
+        "mean": 98.34
+      },
+      "m3": {
+        "count": 415,
+        "p50": 62,
+        "p95": 77,
+        "mean": 62.07
+      },
+      "m3_server": {
+        "count": 415,
+        "p50": 4.03,
+        "p95": 5.7,
+        "mean": 4.2
+      },
+      "dropped": 0,
+      "stale": 0,
+      "up_bytes": 36181848,
+      "submitted": 415,
+      "matched": 415,
+      "recognized": 0,
+      "glosses": [
+        "未提交",
+        "未提交",
+        "未提交",
+        "未提交",
+        "未提交"
+      ],
+      "memory_mib": {
+        "pss": 499.29,
+        "rss": 602.57,
+        "swap": 6.35
+      },
+      "confidence_max": 0.48024723,
+      "threshold_count": 0,
+      "evaluated": 288,
+      "interval_ms": {
+        "count": 265,
+        "p50": 308.81,
+        "p95": 1559.17,
+        "mean": 415.53
+      }
+    }
+  }
+}

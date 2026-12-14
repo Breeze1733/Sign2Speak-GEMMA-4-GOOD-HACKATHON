@@ -1,0 +1,37 @@
+mode,experiment,rep,trial,warmup,clip,submitted,source,status,m5_ms,server_inference_ms,m3_count,m3_p50_ms,m3_p95_ms,dropped,recognized
+P0,fixed,1,2,1,,hungry water sleep food thankyou,local,generated,5101.567187,,0,,,0,0
+P0,fixed,2,3,0,,hungry water sleep food thankyou,local,generated,5199.202083,,0,,,0,0
+P0,fixed,3,4,0,,hungry water sleep food thankyou,local,generated,5209.755207,,0,,,0,0
+P0,fixed,4,5,0,,hungry water sleep food thankyou,local,generated,5233.321354,,0,,,0,0
+P0,fixed,5,6,0,,hungry water sleep food thankyou,local,generated,5205.73802,,0,,,0,0
+P0,fixed,6,7,0,,hungry water sleep food thankyou,local,generated,5211.109374,,0,,,0,0
+P0,video,1,8,1,sign2speak.bin (2103/2104),,,,,,49,31.33,38.78,0,0
+P0,video,2,9,0,sign2speak.bin (2102/2104),,,,,,58,28.38,39.2,0,0
+P0,video,3,10,0,sign2speak.bin (2103/2104),,,,,,53,29.89,41.2,0,0
+P0,video,4,11,0,sign2speak.bin (2103/2104),,,,,,53,30.26,39.09,0,0
+P0,video,5,12,0,sign2speak.bin (2103/2104),,,,,,54,25.29,37.68,0,0
+P0,video,6,13,0,sign2speak.bin (2104/2104),,,,,,57,23.54,37.59,0,0
+P1,fixed,1,2,1,,hungry water sleep food thankyou,remote,generated,691.025,659.98,0,,,0,0
+P1,fixed,2,3,0,,hungry water sleep food thankyou,remote,generated,768.522396,662.7,0,,,0,0
+P1,fixed,3,4,0,,hungry water sleep food thankyou,remote,generated,612.7875,575.6,0,,,0,0
+P1,fixed,4,5,0,,hungry water sleep food thankyou,remote,generated,732.676041,643.95,0,,,0,0
+P1,fixed,5,6,0,,hungry water sleep food thankyou,remote,generated,611.891146,483,0,,,0,0
+P1,fixed,6,7,0,,hungry water sleep food thankyou,remote,generated,548.489584,498.88,0,,,0,0
+P1,video,1,21,1,sign2speak.bin (2104/2104),,,,,,49,30.56,39.78,0,0
+P1,video,2,22,0,sign2speak.bin (2104/2104),,,,,,54,33.26,41.59,0,0
+P1,video,3,23,0,sign2speak.bin (2101/2104),,,,,,53,31.66,39.29,0,0
+P1,video,4,24,0,sign2speak.bin (2103/2104),,,,,,51,31.26,39.39,0,0
+P1,video,5,25,0,sign2speak.bin (2104/2104),,,,,,57,31.2,39.75,0,0
+P1,video,6,26,0,sign2speak.bin (2101/2104),,,,,,52,29.88,39.86,0,0
+P2,fixed,1,8,1,,hungry water sleep food thankyou,remote,generated,575.008333,512.5,0,,,0,0
+P2,fixed,2,9,0,,hungry water sleep food thankyou,remote,generated,657.161459,567.17,0,,,0,0
+P2,fixed,3,10,0,,hungry water sleep food thankyou,remote,generated,710.881771,574.93,0,,,0,0
+P2,fixed,4,11,0,,hungry water sleep food thankyou,remote,generated,599.345833,508.23,0,,,0,0
+P2,fixed,5,12,0,,hungry water sleep food thankyou,remote,generated,653.453646,528.55,0,,,0,0
+P2,fixed,6,13,0,,hungry water sleep food thankyou,remote,generated,680.099479,629.94,0,,,0,0
+P2,video,1,15,1,sign2speak.bin (2103/2104),,,,,,84,60,152,0,0
+P2,video,2,16,0,sign2speak.bin (2104/2104),,,,,,84,63,75,0,0
+P2,video,3,17,0,sign2speak.bin (2098/2104),,,,,,83,60,76,0,0
+P2,video,4,18,0,sign2speak.bin (2098/2104),,,,,,82,61,75,0,0
+P2,video,5,19,0,sign2speak.bin (2103/2104),,,,,,83,64,81,0,0
+P2,video,6,20,0,sign2speak.bin (2102/2104),,,,,,83,61,77,0,0
