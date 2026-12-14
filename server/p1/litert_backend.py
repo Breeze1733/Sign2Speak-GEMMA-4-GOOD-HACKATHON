@@ -92,6 +92,7 @@ class GlossTranslator:
         model_path: str,
         *,
         thread_count: int | None = None,
+        device: str = "cpu",
         max_output_tokens: int = 64,
         max_num_tokens: int | None = 2048,
         cache_dir: str | None = None,
@@ -103,7 +104,12 @@ class GlossTranslator:
         self._engine = None
 
         started = time.perf_counter()
-        backend = litert_lm.Backend.CPU(thread_count=thread_count)
+        if device == "gpu":
+            backend = litert_lm.Backend.GPU()
+        elif device == "cpu":
+            backend = litert_lm.Backend.CPU(thread_count=thread_count)
+        else:
+            raise ValueError(f"Unsupported G2T_BACKEND: {device}")
         kwargs = {"backend": backend, "cache_dir": cache_dir}
         if max_num_tokens:
             kwargs["max_num_tokens"] = max_num_tokens

@@ -39,6 +39,7 @@ MODEL_VERSION = os.getenv("MODEL_VERSION", Path(MODEL_PATH).name)
 CACHE_DIR = os.getenv("CACHE_DIR", "/opt/sign2speak/cache")
 LOG_PATH = os.getenv("LOG_PATH", "/opt/sign2speak/logs/p1.jsonl")
 THREADS = int(os.getenv("THREADS", "4"))
+G2T_BACKEND = os.getenv("G2T_BACKEND", "cpu").lower()
 MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "64"))
 MAX_NUM_TOKENS = int(os.getenv("MAX_NUM_TOKENS", "2048"))
 TIMEOUT_S = float(os.getenv("TIMEOUT_S", "60"))
@@ -101,6 +102,7 @@ def _load_model() -> None:
         translator = GlossTranslator(
             MODEL_PATH,
             thread_count=THREADS,
+            device=G2T_BACKEND,
             max_output_tokens=MAX_OUTPUT_TOKENS,
             max_num_tokens=MAX_NUM_TOKENS or None,
             cache_dir=CACHE_DIR,
@@ -225,7 +227,7 @@ def healthz() -> dict:
         "model_error": translator_error,
         "model_path": MODEL_PATH,
         "model_version": MODEL_VERSION,
-        "backend": "cpu",
+        "backend": G2T_BACKEND,
         "threads": THREADS,
         "litert_lm_version": LITERT_LM_VERSION,
         "queue_depth": jobs.qsize(),
