@@ -23,6 +23,7 @@ fun PerfTestPanel(viewModel: MainViewModel) {
         Button(onClick = { viewModel.beginPerfTrial("") }) {
             Text("清空并开始新一轮测量")
         }
+        Button(onClick = { viewModel.submitFixedFive() }) { Text("FIXED M5") }
         Text("每词识别后移出双手，再进入打下一个词。", color = Color.White)
     }
 }
