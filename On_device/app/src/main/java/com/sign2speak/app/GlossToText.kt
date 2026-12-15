@@ -63,9 +63,9 @@ class LocalGlossToText(private val engine: Gloss2TextEngine) : GlossToText {
         sentenceIndex: Long,
     ): TranslationResult {
         val started = SystemClock.elapsedRealtime()
-        val text = engine.translate(glosses, style, perfTrial, requestId)
+        val text = engine.translate(glosses, style, perfTrial, requestId).orEmpty()
         val elapsed = (SystemClock.elapsedRealtime() - started).toDouble()
-        val status = if (engine.isAvailable) "generated" else "fallback"
+        val status = if (!text.isNullOrBlank()) "generated" else "fallback"
         PerfTrace.event("local_response", perfTrial, "request_id" to requestId,
             "status" to status, "client_ms" to elapsed, "text" to text)
         return TranslationResult(
@@ -83,7 +83,7 @@ class LocalGlossToText(private val engine: Gloss2TextEngine) : GlossToText {
 // ─── Remote (P1 HTTP service) ────────────────────────────────────────────────
 
 data class RemoteConfig(
-    val url: String,                 // base, e.g. http://121.41.19.165:8080
+    val url: String,                 // base, e.g. http://192.168.1.10:8080
     val token: String,
     val modelVersion: String = "gemma-4-E2B-it.litertlm",
     val connectTimeoutMs: Int = 5_000,
@@ -140,6 +140,7 @@ class RemoteGlossToText(private val config: RemoteConfig) : GlossToText {
         var connection: HttpURLConnection? = null
         try {
             connection = (URL(config.endpoint()).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
                 requestMethod = "POST"
                 connectTimeout = config.connectTimeoutMs
                 readTimeout = config.readTimeoutMs
@@ -149,12 +150,16 @@ class RemoteGlossToText(private val config: RemoteConfig) : GlossToText {
                     setRequestProperty("Authorization", "Bearer ${config.token}")
                 }
             }
-            connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            val payload = body.toByteArray(Charsets.UTF_8)
+            connection.outputStream.use { it.write(payload) }
+            PerfTrace.event("m5_payload", perfTrial, "request_id" to requestId, "bytes_up" to payload.size)
 
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             val elapsed = (SystemClock.elapsedRealtime() - started).toDouble()
+            PerfTrace.event("m5_payload", perfTrial, "request_id" to requestId,
+                "bytes_down" to raw.toByteArray(Charsets.UTF_8).size)
 
             if (code !in 200..299) {
                 PerfTrace.event("remote_http_error", perfTrial, "request_id" to requestId,

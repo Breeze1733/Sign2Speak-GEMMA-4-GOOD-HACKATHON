@@ -42,8 +42,8 @@ data class AppState(
     val isMuted: Boolean = false,
     val style: String = "friendly",
     val isTranslating: Boolean = false,
-    val pipelineMode: String = "p0",          // p0 local | p1 remote G2T | p2 remote M3+G2T
-    val edge: Boolean = false,
+    val pipelineMode: String = "p0",          // p0 local | p1 remote G2T | p2 remote M3+G2T | auto M5
+    val decision: String = "",
     val lastSource: String = "",             // local | remote | local_fallback
     val lastStatus: String = "",
     val lastM3Status: String = "off",        // off | starting | ready | ok 18ms | busy | timeout ...
@@ -81,9 +81,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ── P0/P1 translation selection ───────────────────────────────────────────
     private val localGlossToText: LocalGlossToText by lazy { LocalGlossToText(gloss2Text) }
     private val configStore: TranslationConfigStore by lazy { TranslationConfigStore(application) }
-    @Volatile private lateinit var storedConfig: StoredTranslationConfig
+    @Volatile private var storedConfig = configStore.load()
     /** Serialises translations so sentences are produced/displayed in submission order. */
     private val translationMutex = Mutex()
+    @Volatile private var router = makeRouter()
+    private var polling: kotlinx.coroutines.Job? = null
+    private var foreground = false
+    private var modelJob: kotlinx.coroutines.Job? = null
+
+    // Loading must not block a sentence that can already run on the PC.
+    private fun syncModel() {
+        val previous = modelJob
+        modelJob = viewModelScope.launch(Dispatchers.IO) {
+            previous?.join()
+            if (storedConfig.pipelineMode == "p2") {
+                translationMutex.withLock {
+                    if (storedConfig.pipelineMode == "p2") gloss2Text.close()
+                }
+            } else gloss2Text.initialize()
+        }
+    }
+
+    private fun makeRouter() = TranslationRouter(RemoteConfig(
+        storedConfig.remoteUrl, storedConfig.remoteToken, BuildConfig.REMOTE_MODEL_VERSION
+    ))
+
+    fun setForeground(active: Boolean) {
+        foreground = active
+        polling?.cancel()
+        val current = router
+        if (active && storedConfig.pipelineMode == "auto") {
+            if (!gloss2Text.isAvailable && modelJob?.isActive != true) syncModel()
+            polling = viewModelScope.launch(Dispatchers.IO) { current.monitor.poll(current.config) }
+        }
+    }
     private val appSessionId  = UUID.randomUUID().toString().take(8)
     /** Bumped on clear/cancel; responses from an older epoch are logged and dropped. */
     private val sessionEpoch  = AtomicLong(0L)
@@ -114,18 +145,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var lastHandSeenMs         = 0L
 
     init {
-        storedConfig = configStore.load()
         _state.update {
             it.copy(
                 pipelineMode    = storedConfig.pipelineMode,
-                edge            = storedConfig.edge,
                 lastM3Status    = if (storedConfig.pipelineMode == "p2") "starting" else "off",
             )
         }
         PerfTrace.begin("", "app_start")
         // P2 deliberately does not load the 2.58 GB Gemma model: M5 is remote.
         if (storedConfig.pipelineMode != "p2") {
-            viewModelScope.launch(Dispatchers.IO) { gloss2Text.initialize() }
+            syncModel()
         }
         viewModelScope.launch(Dispatchers.IO) {
             _state.update { it.copy(history = loadHistory()) }
@@ -161,6 +190,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun markPerfGestureEnd() { PerfTrace.event("manual_gesture_end") }
 
+    /** Same isolated input and trigger as eval/static/prepare.py. */
+    fun submitFixedFive() {
+        if (!BuildConfig.TIMING_ENABLED || _state.value.isTranslating) return
+        val submitted = PerfTrace.now()
+        val trial = PerfTrace.current
+        pipelineScope.launch {
+            if (trial != PerfTrace.current || glossBuffer.currentGlosses().isNotEmpty()) return@launch
+            val words = listOf("hungry", "water", "sleep", "food", "thankyou")
+            startTranslation(words, "fixed_five", submitted, trial)
+        }
+    }
+
     fun manualTranslate() {
         val submittedNs = PerfTrace.now()
         val submittedTrial = PerfTrace.current
@@ -183,7 +224,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val normalized = when (mode) {
             "p0", "local"  -> "p0"
             "p1", "remote" -> "p1"
-            "p2"           -> "p2"
+            "p2", "auto" -> mode
             else           -> "p0"
         }
         if (normalized == _state.value.pipelineMode) return
@@ -191,10 +232,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         configStore.savePipelineMode(normalized)
         sessionEpoch.incrementAndGet()
         controller?.invalidate()
-        if (normalized == "p2") gloss2Text.close()
+        syncModel()
+        setForeground(foreground)
         _state.update {
             it.copy(
                 pipelineMode = normalized,
+                decision = "",
                 lastM3Status = if (normalized == "p2") "starting" else "off",
             )
         }
@@ -222,20 +265,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Saves the remote endpoint. Pass a blank token to keep the existing one. */
-    fun updateRemoteSettings(edge: Boolean, url: String, token: String) {
-        val previous = configStore.load(edge)
+    fun updateRemoteSettings(url: String, token: String) {
+        val previous = configStore.load()
         val newToken = token.trim().ifBlank {
             if (url.trim() == previous.remoteUrl) previous.remoteToken else ""
         }
-        configStore.saveRemote(edge, url.trim(), newToken)
+        configStore.saveRemote(url.trim(), newToken)
         val next = configStore.load()
-        if (next != storedConfig && next.pipelineMode != "p0") clearBuffer()
+        if (next == storedConfig) return
+        if (next.pipelineMode != "p0") clearBuffer()
         storedConfig = next
-        _state.update { it.copy(edge = edge) }
+        router = makeRouter()
+        setForeground(foreground)
+        _state.update { it.copy(decision = "") }
     }
 
-    fun remoteSettingsForDialog(edge: Boolean): Pair<String, Boolean> =
-        configStore.load(edge).let { it.remoteUrl to it.remoteToken.isNotBlank() }
+    fun remoteSettingsForDialog(): Pair<String, Boolean> =
+        configStore.load().let { it.remoteUrl to it.remoteToken.isNotBlank() }
 
     /** Pipeline-thread only. Creates the controller matching the current mode. */
     private fun ensureController(mode: String): RecognitionController {
@@ -479,7 +525,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         val requestId = PerfTrace.nextRequest()
         val sentenceId = perfSentenceSeq
-        val wordCount = perfWordOrdinal
+        val wordCount = if (trigger == "fixed_five") glosses.size else perfWordOrdinal
         perfSentenceSeq++
         perfWordOrdinal = 0
         PerfTrace.event("sentence_submitted", trial, "request_id" to requestId,
@@ -488,6 +534,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             "glosses" to glosses.joinToString(" "))
         val style = _state.value.style
         val mode = _state.value.pipelineMode
+        val routeAtSubmit = router
+        val submittedMs = if (submittedNs > 0L) submittedNs / 1_000_000L else android.os.SystemClock.elapsedRealtime()
         val epochAtSubmit = sessionEpoch.get()
         val sessionId = "$appSessionId-$epochAtSubmit"
 
@@ -502,7 +550,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _state.update { it.copy(isTranslating = true) }
                 PerfTrace.event("generation_started", trial, "request_id" to requestId, "mode" to mode)
 
-                val outcome = runTranslation(mode, glosses, style, trial, requestId, sessionId, sentenceId)
+                val outcome = if (mode == "auto") {
+                    routeAtSubmit.route(glosses.size, trial, requestId, submittedMs, localGlossToText,
+                        run = { it.translate(glosses, style, trial, requestId, sessionId, sentenceId) },
+                        show = { trace ->
+                            if (sessionEpoch.get() == epochAtSubmit) {
+                                _state.update { it.copy(decision = trace.display()) }
+                            }
+                        })
+                } else runTranslation(mode, glosses, style, trial, requestId, sessionId, sentenceId)
 
                 if (sessionEpoch.get() != epochAtSubmit) {
                     PerfTrace.event("stale_response", trial, "request_id" to requestId,

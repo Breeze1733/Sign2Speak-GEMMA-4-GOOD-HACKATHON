@@ -49,6 +49,16 @@ class MainActivity : ComponentActivity() {
 
     private var cameraPermissionGranted by mutableStateOf(false)
 
+    override fun onStart() {
+        super.onStart()
+        viewModel.setForeground(true)
+    }
+
+    override fun onStop() {
+        viewModel.setForeground(false)
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

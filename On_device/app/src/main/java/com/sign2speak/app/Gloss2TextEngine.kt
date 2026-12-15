@@ -1,6 +1,7 @@
 package com.sign2speak.app
 
 import android.content.Context
+import kotlinx.coroutines.sync.withLock
 import android.util.Log
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -25,13 +26,13 @@ private const val TAG = "Gloss2TextEngine"
  *   adb shell mkdir -p /sdcard/Android/data/com.sign2speak.app/files/
  *   adb push gemma-4-E2B-it.litertlm /sdcard/Android/data/com.sign2speak.app/files/
  *
- * Si le modèle est absent, [translate] retourne les glosses concaténés (fallback).
+ * A null result means raw glosses should be displayed without speech.
  */
 class Gloss2TextEngine(private val context: Context) {
 
-    private var engine: Engine? = null
+    @Volatile private var engine: Engine? = null
 
-    @Volatile private var isInitialized = false
+    private val loadMutex = kotlinx.coroutines.sync.Mutex()
 
     val isAvailable: Boolean get() = engine != null
 
@@ -83,16 +84,18 @@ Examples of semantic inference with our current 50-sign vocabulary:
 
     /** Initialise Gemma — à appeler depuis un coroutine IO (peut prendre ~10 s). */
     suspend fun initialize() = withContext(Dispatchers.IO) {
-        if (isInitialized) return@withContext
-        isInitialized = true
-
-        val modelFile = File(modelPath)
-        if (!modelFile.exists()) {
-            Log.w(TAG, "Modèle introuvable : $modelPath — fallback activé")
-            return@withContext
+        loadMutex.withLock {
+            if (engine != null) return@withLock
+            if (!File(modelPath).exists()) {
+                Log.w(TAG, "Model unavailable: $modelPath")
+                return@withLock
+            }
+            engine = if (useCpuForLocalM5(android.os.Build.MODEL)) {
+                tryCreateEngine(gpu = false)
+            } else {
+                tryCreateEngine(gpu = true) ?: tryCreateEngine(gpu = false)
+            }
         }
-
-        engine = tryCreateEngine(gpu = true) ?: tryCreateEngine(gpu = false)
     }
 
     private suspend fun tryCreateEngine(gpu: Boolean): Engine? = try {
@@ -116,17 +119,17 @@ Examples of semantic inference with our current 50-sign vocabulary:
      * Initialise Gemma automatiquement au premier appel.
      */
     suspend fun translate(glosses: List<String>, style: String = "friendly",
-        perfTrial: PerfTrial = PerfTrace.current, perfRequest: String = ""): String =
+        perfTrial: PerfTrial = PerfTrace.current, perfRequest: String = ""): String? =
         withContext(Dispatchers.IO) {
             if (glosses.isEmpty()) return@withContext ""
-            if (!isInitialized) initialize()
+            if (!isAvailable) initialize()
 
             val glossStr = glosses.joinToString(" ")
             Log.i(TAG, "Traduction [$style] : $glossStr")
 
             val eng = engine ?: run {
                 PerfTrace.event("generation_status", perfTrial, "request_id" to perfRequest, "status" to "model_unavailable")
-                return@withContext fallback(glossStr)
+                return@withContext null
             }
 
             val styleNote = when (style) {
@@ -151,21 +154,16 @@ Examples of semantic inference with our current 50-sign vocabulary:
                     .takeIf { it.isNotBlank() }
                 PerfTrace.event("generation_status", perfTrial, "request_id" to perfRequest,
                     "status" to if (generated == null) "empty_output" else "generated")
-                generated ?: glossStr
+                generated
             } catch (e: Exception) {
                 PerfTrace.event("generation_status", perfTrial, "request_id" to perfRequest, "status" to "generation_error", "error" to (e.message ?: ""))
                 Log.e(TAG, "Erreur génération Gemma : ${e.message}")
-                fallback(glossStr)
+                null
             }
         }
-
-    private fun fallback(glossStr: String) = glossStr
-        .split(" ")
-        .joinToString(" ") { it.lowercase().replaceFirstChar { c -> c.uppercase() } }
 
     fun close() {
         try { engine?.close() } catch (_: Exception) {}
         engine = null
-        isInitialized = false
     }
 }

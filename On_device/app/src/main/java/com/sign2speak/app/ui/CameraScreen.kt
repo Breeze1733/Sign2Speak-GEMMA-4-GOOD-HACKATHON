@@ -285,7 +285,7 @@ fun CameraScreen(
                     onOpenClips = { showClipsDialog = true },
                 )
                 TranslationModePanel(
-                    edge         = state.edge,
+                    decision     = state.decision,
                     mode         = state.pipelineMode,
                     lastSource   = state.lastSource,
                     lastStatus   = state.lastStatus,
@@ -348,11 +348,10 @@ fun CameraScreen(
 
             if (showRemoteDialog) {
                 RemoteSettingsDialog(
-                    initialEdge = state.edge,
                     profile = viewModel::remoteSettingsForDialog,
                     onDismiss  = { showRemoteDialog = false },
-                    onSave     = { edge, url, token ->
-                        viewModel.updateRemoteSettings(edge, url, token)
+                    onSave     = { url, token ->
+                        viewModel.updateRemoteSettings(url, token)
                         showRemoteDialog = false
                     },
                 )
@@ -793,7 +792,7 @@ private fun HeardTextPanel(text: String, isListening: Boolean, modifier: Modifie
 
 @Composable
 private fun TranslationModePanel(
-    edge         : Boolean,
+    decision     : String,
     mode         : String,
     lastSource   : String,
     lastStatus   : String,
@@ -812,21 +811,27 @@ private fun TranslationModePanel(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ModeChip("P0 LOCAL", mode == "p0", Color(0xFF4E342E)) { onSelect("p0") }
-            ModeChip("P1 G2T", mode == "p1", Color(0xFF00695C)) { onSelect("p1") }
-            ModeChip("P2 M3", mode == "p2", Color(0xFF283593)) { onSelect("p2") }
+            ModeChip("AUTO", mode == "auto", Cyan) { onSelect("auto") }
+            ModeChip("P0", mode == "p0", Color(0xFF4E342E)) { onSelect("p0") }
+            ModeChip("P1", mode == "p1", Color(0xFF00695C)) { onSelect("p1") }
+            ModeChip("P2", mode == "p2", Color(0xFF283593)) { onSelect("p2") }
             Box(
                 modifier = Modifier
                     .background(Color(0xFF263238), RoundedCornerShape(6.dp))
                     .clickable { onConfigure() }
                     .padding(horizontal = 7.dp, vertical = 4.dp),
             ) {
-                Text(if (edge) "CFG · PC" else "CFG · Cloud", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Cloud", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
+        if (mode == "auto") {
+            Text(decision.ifBlank { "AUTO - waiting for sentence" }, color = Cyan,
+                fontSize = 10.sp, lineHeight = 13.sp)
+        }
         if (lastSource.isNotEmpty()) {
+            val sourceLabel = if (lastSource == "remote") "Cloud" else lastSource
             Text(
-                text = "last: $lastSource ${lastStatus.take(20)}",
+                text = "last: $sourceLabel ${lastStatus.take(20)}",
                 color = Cyan,
                 fontSize = 9.sp,
                 maxLines = 1,
@@ -874,16 +879,14 @@ private fun ModeChip(
 
 @Composable
 private fun RemoteSettingsDialog(
-    initialEdge: Boolean,
-    profile: (Boolean) -> Pair<String, Boolean>,
+    profile: () -> Pair<String, Boolean>,
     onDismiss : () -> Unit,
-    onSave    : (Boolean, String, String) -> Unit,
+    onSave    : (String, String) -> Unit,
 ) {
-    var edge by remember { mutableStateOf(initialEdge) }
-    val (initialUrl, hasToken) = remember(edge) { profile(edge) }
-    var url by remember(edge) { mutableStateOf(initialUrl) }
-    var token by remember(edge) { mutableStateOf("") }
-    var status by remember(edge, url) { mutableStateOf("") }
+    val (initialUrl, hasToken) = remember { profile() }
+    var url by remember { mutableStateOf(initialUrl) }
+    var token by remember { mutableStateOf("") }
+    var status by remember(url) { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val base = RemoteConfig(url, "").baseUrl()
     val valid = runCatching {
@@ -895,13 +898,9 @@ private fun RemoteSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("P1/P2 server") },
+        title = { Text("Cloud (Windows PC)") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ModeChip("Alibaba Cloud", !edge, Color(0xFF00695C)) { edge = false }
-                    ModeChip("Local PC", edge, Color(0xFF00695C)) { edge = true }
-                }
                 OutlinedTextField(
                     value         = url,
                     onValueChange = { url = it },
@@ -924,8 +923,8 @@ private fun RemoteSettingsDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = valid && (keep || token.isNotBlank() || !edge && !hasToken),
-                onClick = { onSave(edge, url, token) }) { Text("SAVE") }
+            TextButton(enabled = valid && (keep || token.isNotBlank()),
+                onClick = { onSave(url, token) }) { Text("SAVE") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("CANCEL") }
