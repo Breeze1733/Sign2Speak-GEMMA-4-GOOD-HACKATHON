@@ -10,9 +10,9 @@ P2 把 M3（预处理 + TFLite 分类 + 8 次预测多数投票）和 M5（组�
 | --- | --- | --- |
 | `P0 LOCAL` | 手机 `SignRecognizer` | 手机 Gemma |
 | `P1 G2T` | 手机 `SignRecognizer` | 服务器 `/translate`，失败回退本地 |
-| `P2 M3` | 服务器 `/recognize` | 服务器 `/translate`，不回退 |
+| `P2` | 服务器 `/recognize` | 服务器 `/translate`，不回退 |
 
-`CFG` 填同一个 base URL 和 token；P2 自动使用 `<base>/recognize`，P1 使用 `<base>/translate`。选择持久化在 SharedPreferences（`pipeline_mode`），旧 `mode` 键会迁移：`remote→p1`、`local→p0`。
+`Cloud` 填同一个 base URL 和 token；P2 自动使用 `<base>/recognize`，P1 使用 `<base>/translate`。选择持久化在 SharedPreferences（`pipeline_mode`），旧 `mode` 键会迁移：`remote→p1`、`local→p0`。
 
 P2 冷启动**不加载** 2.58 GB Gemma，也不构造本地 `SignRecognizer`；因此 P2 只需要服务器可达，不需要手机上的模型文件。
 
@@ -57,9 +57,9 @@ P2 冷启动**不加载** 2.58 GB Gemma，也不构造本地 `SignRecognizer`；
 
 1. 构建计时包：
    ```powershell
-   .\gradlew.bat :app:assembleDebug -Psign2speakTiming=true -Ps2sRemoteUrl="http://121.41.19.165:8080"
+   .\gradlew.bat :app:assembleDebug -Psign2speakTiming=true
    ```
-2. 安装后进入相机页，点 **`P2 M3`**，`CFG` 填 base URL 与 token。
+2. 安装后进入相机页，点 **`P2`**，`Cloud` 填 base URL 与 token。
 3. 选一次 `.BIN`，点 `REPLAY`。`run_trials.py` 仍可用，模式需先手动选好。
 
 ## 已知限制

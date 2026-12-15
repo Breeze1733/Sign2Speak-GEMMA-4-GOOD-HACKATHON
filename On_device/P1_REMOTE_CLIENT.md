@@ -9,27 +9,21 @@
 | `GlossToText.kt`（新） | `GlossToText` 统一接口；`LocalGlossToText`（包 LiteRT-LM）；`RemoteGlossToText`（HTTP `/translate`） |
 | `TranslationConfigStore.kt`（新） | SharedPreferences 保存模式、URL、token |
 | `MainViewModel.kt` | 按配置选择实现；远端失败回退本地；会话版本 + 句子序号；串行化保证顺序；计时埋点 |
-| `ui/CameraScreen.kt` | 右上角 `G2T LOCAL / G2T REMOTE` 切换、`CFG` 配置弹窗、上次来源显示 |
+| `ui/CameraScreen.kt` | 右上角 `P0 / P1` 切换、`Cloud` 配置弹窗、上次来源显示 |
 | `AndroidManifest.xml` | `usesCleartextTraffic="true"`（服务是 http） |
-| `build.gradle.kts` | `BuildConfig.REMOTE_URL / REMOTE_TOKEN / REMOTE_MODEL_VERSION` |
+| `build.gradle.kts` | `BuildConfig.REMOTE_MODEL_VERSION` |
 
 ## 用法
 
 0. **没有本地模型也能进**：下载页底部有 **“Skip — recognition / remote P1 only”**，点了直接进相机页。远程 P1 不需要 2.58 GB 模型。
-1. 进相机页，右上角有 **`G2T LOCAL`**（棕色）或 **`G2T REMOTE`**（青色），点一下切换。
-2. 点 **`CFG`** 填服务地址和 token：
-   - Base URL：`http://121.41.19.165:8080`
+1. 进相机页，右上角有 **`P0`**（棕色）或 **`P1`**（青色），点一下切换。
+2. 点 **`Cloud`** 填服务地址和 token：
+   - Base URL：`http://<PC-LAN-IP>:8080`
    - Token：与服务端 `.env` 里的 `S2S_TOKEN` 一致
    - Token 留空表示保持原值
 3. 下方小字显示上一次结果来源与状态，例如 `last: remote generated`。
 
-默认 Base URL 来自 Gradle 属性，构建时可覆盖：
-
-```powershell
-.\gradlew.bat :app:assembleDebug -Ps2sRemoteUrl="http://121.41.19.165:8080" -Ps2sRemoteToken="<token>"
-```
-
-不传 `-Ps2sRemoteToken` 时 token 为空，需要在 App 的 `CFG` 里填。
+[Part C](PART_C.md) / Cloud = Windows PC.
 
 ## 行为（对应提案）
 

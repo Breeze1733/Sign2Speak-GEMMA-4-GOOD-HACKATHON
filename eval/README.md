@@ -1,5 +1,7 @@
 # 评测工具链
 
+[Part C 动态划分](../On_device/PART_C.md) 的 Cloud 仅指 Windows PC。下面的示例 IP 请替换为电脑的实际局域网地址。AUTO 实验应提前准备端侧模型，在手机上选 AUTO 后用 `--mode auto` 标记实验。`--mode` 和 `--url` 只记录元数据，不会修改手机设置。
+
 把"手机上跑一遍"变成"可重复、可汇总、能写进报告"的数据。
 
 ## 组成
@@ -9,7 +11,7 @@
 | `run_trials.py` | 自动跑 N 次回放：点"清空并开始新一轮测量"→点 REPLAY→等待，同时开 collect.mjs |
 | `stats.py` | 把一次或多次运行的 `events.ndjson` 汇总成 `report.md` + `summary.csv` |
 | `join_server.py` | 把 App 日志和服务器 `p1.jsonl` 按 `request_id` 合并 |
-| `netem.md` | 网络条件控制与校准 |
+| `netem.md` | Part B 历史 Linux 环境记录，当前 Windows PC 实验不使用 |
 
 计时本身（`PerfTrace`）和原始采集（`performance-tools/collect.mjs`）是现成的，这里补的是编排、合并、统计、出表。
 
@@ -20,8 +22,8 @@
 2. 手机已装计时包，`adb devices` 只有一个 `device`。
 3. App 里完成一次性配置：
    - 下载页点 **Skip**（远端 P1/P2 不需要 2.58 GB 模型）
-   - 右上角选 **`P0 LOCAL`**、**`P1 G2T`** 或 **`P2 M3`**
-   - **`CFG`** 填 `http://121.41.19.165:8080` 和 token
+   - 右上角选 **`AUTO`** / **`P0`**、**`P1`** 或 **`P2`**
+   - **`Cloud`** 填 `http://192.168.1.10:8080` 和 token
    - P2 还需要服务端 `classifier_loaded=true`（`curl /healthz`）
    - 点 **`.BIN`** 选一次素材（脚本无法代劳系统文件选择器）
 4. 屏幕常亮、App 前台、后台清理干净；**充电状态全程一致**。
@@ -32,7 +34,7 @@
 uv run python eval/run_trials.py `
   --condition p2-rtt0 --reps 30 `
   --clip-seconds 17 --settle-seconds 8 `
-  --mode p2 --url http://121.41.19.165:8080
+  --mode p2 --url http://192.168.1.10:8080
 ```
 
 脚本会：
@@ -44,9 +46,28 @@ uv run python eval/run_trials.py `
 
 ## 分析
 
+### Part C 固定五词和断网恢复
+
+使用专用 USB 测试平板，前台打开计时版，设置 friendly，点击 SPK 切到 MUTE，选择素材并等到 REPLAY 出现。先确认 Cloud 指向本机电脑且本地模型已就绪。每次使用新输出目录。脚本退出后检查 Wi-Fi 和应用状态。
+
+```powershell
+python eval/part_c_fixed.py --device <serial> --out eval/runs/fixed --reps 30
+python eval/stats.py eval/runs/fixed --compare-auto
+python eval/part_c_fixed.py --device <serial> --out eval/runs/recovery --wifi-cycles 3
+python eval/verify_fixed.py eval/runs/fixed eval/runs/recovery --server .edge/p1.jsonl --out eval/runs/verified
+```
+
+第一条命令按 AUTO、P1、P0 顺序测试。第三条会临时关闭并恢复平板 Wi-Fi，仅用于已授权的专用测试设备，要求使用 USB 且初始 Wi-Fi 开启。关闭后等待 8 秒，开启后默认等待 12 秒再提交。补测使用新目录并增加 `--restore-seconds 25`。等待从系统 Wi-Fi 开关变化开始，不代表网络已连通。此组只测下一次提交的选路，不测断网瞬间的请求超时。
+
+每组预热单独写入 `warmup.ndjson`。最后一条命令按会话和请求编号核对 PC 日志并保存匹配记录，若存在失败或不匹配会报错，应回到原始日志分析。统计表中 M5 取客户端的 `submit_to_return_ms`，P50 为中位数，P95 为最近秩。
+
+### 通用分析
+
 ```powershell
 uv run python eval/stats.py eval/runs
 ```
+
+对比累计等待时间时，将同一台设备、相同输入和网络变化序列的三次运行放在一个独立目录，分别标记为 `p0`、`p1`、`auto`。运行 `python eval/stats.py <目录> --compare-auto`。脚本按提交顺序逐句核对词元，只在三组都成功且静态组未回退的记录上计算收益，报告匹配数量。各组原始失败和回退仍在分组统计中保留。离线自测用 `python eval/test_auto_stats.py`。
 
 输出 `eval/runs/analysis/report.md`（按条件分组的中位数/P95 表）、`summary.csv`、`m3.csv`（逐窗口）和 `m3_summary.csv`（每轮窗口/丢窗/字节汇总）。
 
