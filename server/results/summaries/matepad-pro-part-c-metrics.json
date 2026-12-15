@@ -1,0 +1,62 @@
+{
+  "AUTO-fixed": {
+    "n": 30,
+    "p50": 333.1398435,
+    "p95": 569.134896,
+    "mean": 365.04746523333336,
+    "total": 10951.423957,
+    "remote": 30,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": 87.11928656384102,
+    "payload_bytes": 14163
+  },
+  "AUTO-wifi": {
+    "n": 7,
+    "p50": 5077.049479,
+    "p95": 5122.535416,
+    "mean": 3153.1189728571426,
+    "total": 22071.83281,
+    "remote": 3,
+    "fallback": 0,
+    "switches": 4,
+    "prediction_mae": 85.82123357967144,
+    "payload_bytes": 1428
+  },
+  "AUTO-wifi-25s": {
+    "n": 7,
+    "p50": 732.722396,
+    "p95": 5098.023437,
+    "mean": 2563.8936754285714,
+    "total": 17947.255728,
+    "remote": 4,
+    "fallback": 0,
+    "switches": 6,
+    "prediction_mae": 64.82324185073215,
+    "payload_bytes": 1908
+  },
+  "P0-fixed": {
+    "n": 30,
+    "p50": 5332.2591135,
+    "p95": 5414.222395,
+    "mean": 5316.438141533334,
+    "total": 159493.144246,
+    "remote": 0,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": null,
+    "payload_bytes": 0
+  },
+  "P1-fixed": {
+    "n": 30,
+    "p50": 314.16875000000005,
+    "p95": 512.008334,
+    "mean": 358.674375,
+    "total": 10760.23125,
+    "remote": 30,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": null,
+    "payload_bytes": 14186
+  }
+}

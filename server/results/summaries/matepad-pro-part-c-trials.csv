@@ -1,0 +1,110 @@
+condition,mode,warmup,phase,trial,request_id,submitted_wall_ms,source,status,placement,reason,switches,fallback,local_ms,cloud_ms,rtt_ms,queue_depth,prediction_error_ms,m5_ms,client_ms,server_inference_ms,server_queue_ms,payload_bytes,text
+AUTO-fixed,auto,1,steady,2,2,1797268386280,remote,generated,CLOUD,Cloud faster,0,False,5209.76,654.88,48,0,51.120000000000005,716.910417,706,686.53,0.09,469,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,3,3,1797268390871,remote,generated,CLOUD,Keep cloud,0,False,5209.76,725.9670000000001,119,0,188.9670000000001,544.570312,537,468.99,0.05,469,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,4,4,1797268392777,remote,generated,CLOUD,Keep cloud,0,False,5209.76,630.2512,12,0,338.25120000000004,298.010938,292,256.71,0.07,469,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,5,5,1797268394671,remote,generated,CLOUD,Keep cloud,0,False,5209.76,528.77584,12,0,202.77584000000002,329.840624,326,259.08,0.04,469,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,6,6,1797268396612,remote,generated,CLOUD,Keep cloud,0,False,5209.76,467.94308800000005,12,0,150.94308800000005,322.733333,317,286.79,0.05,469,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,7,7,1797268398500,remote,generated,CLOUD,Keep cloud,0,False,5209.76,422.66016160000004,20,0,34.66016160000004,393.027604,388,264.01,0.04,469,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,8,8,1797268400392,remote,generated,CLOUD,Keep cloud,0,False,5209.76,412.26211312000004,20,0,133.26211312000004,283.448959,279,258.14,0.04,471,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,9,9,1797268402349,remote,generated,CLOUD,Keep cloud,0,False,5209.76,372.28347918400004,24,0,45.28347918400004,330.891145,327,263.79,0.06,471,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,10,10,1797268404257,remote,generated,CLOUD,Keep cloud,0,False,5209.76,358.69843542880005,24,0,5.301564571199947,371.736979,364,260.55,0.11,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,11,11,1797268406144,remote,generated,CLOUD,Keep cloud,0,False,5209.76,360.2889048001601,24,0,76.28890480016008,288.990625,284,260.04,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,12,12,1797268408065,remote,generated,CLOUD,Keep cloud,0,False,5209.76,337.40223336011206,25,0,6.597766639887936,351.941146,344,261.53,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,13,13,1797268412366,remote,generated,CLOUD,Keep cloud,0,False,5209.76,339.3815633520784,23,0,302.6184366479216,648.175,642,557.8,0.04,472,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,14,14,1797268414431,remote,generated,CLOUD,Keep cloud,0,False,5209.76,430.16709434645486,23,0,109.16709434645486,325.352083,321,263.71,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,15,15,1797268416374,remote,generated,CLOUD,Keep cloud,0,False,5209.76,397.4169660425184,23,0,70.41696604251842,334.554166,327,271.09,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,16,16,1797268418291,remote,generated,CLOUD,Keep cloud,0,False,5209.76,376.29187622976286,25,0,17.291876229762863,364.114583,359,265.13,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,17,17,1797268420282,remote,generated,CLOUD,Keep cloud,0,False,5209.76,371.104313360834,25,0,87.104313360834,289.3,284,259.61,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,18,18,1797268422213,remote,generated,CLOUD,Keep cloud,0,False,5209.76,344.97301935258383,25,0,15.973019352583833,334.761459,329,261.34,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,19,19,1797268424142,remote,generated,CLOUD,Keep cloud,0,False,5209.76,340.18111354680866,12,0,3.8188864531913396,348.961458,344,268.28,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,20,20,1797268426118,remote,generated,CLOUD,Keep cloud,0,False,5209.76,341.3267794827661,12,0,28.326779482766085,318.959375,313,265.07,0.06,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,21,21,1797268428056,remote,generated,CLOUD,Keep cloud,0,False,5209.76,332.8287456379362,22,0,9.828745637936208,328.295313,323,262.49,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,22,22,1797268429956,remote,generated,CLOUD,Keep cloud,0,False,5209.76,329.8801219465554,22,0,36.11987805344461,370.186458,366,267.03,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,23,23,1797268434397,remote,generated,CLOUD,Keep cloud,0,False,5209.76,340.7160853625888,25,0,219.28391463741121,569.134896,560,546.2,0.04,472,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,24,24,1797268436449,remote,generated,CLOUD,Keep cloud,0,False,5209.76,406.5012597538121,25,0,79.50125975381212,331.725521,327,258.91,0.11,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,25,25,1797268438379,remote,generated,CLOUD,Keep cloud,0,False,5209.76,382.65088182766846,10,0,39.65088182766846,348.649479,343,272.2,0.06,472,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,26,26,1797268440281,remote,generated,CLOUD,Keep cloud,0,False,5209.76,370.7556172793679,10,0,97.75561727936793,276.755209,273,258.82,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,27,27,1797268442259,remote,generated,CLOUD,Keep cloud,0,False,5209.76,341.42893209555757,10,0,112.57106790444243,458.967709,454,413.21,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,28,28,1797268444175,remote,generated,CLOUD,Keep cloud,0,False,5209.76,375.2002524668903,10,0,6.7997475331097235,386.351563,382,262.32,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,29,29,1797268446073,remote,generated,CLOUD,Keep cloud,0,False,5209.76,377.24017672682317,10,0,52.240176726823165,329.323437,325,264.16,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,30,30,1797268448022,remote,generated,CLOUD,Keep cloud,0,False,5209.76,361.5681237087762,23,0,37.56812370877623,329.844792,324,273.81,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,31,31,1797268449983,remote,generated,CLOUD,Keep cloud,0,False,5209.76,350.29768659614336,23,0,60.702313403856635,416.023958,411,303.56,0.08,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-fixed,auto,0,steady,32,32,1797268451915,remote,generated,CLOUD,Keep cloud,0,False,5209.76,368.50838061730036,23,0,44.50838061730036,326.795833,324,265.68,0.03,473,"I am hungry. Could I have some food and water, please? Thank you."
+P0-fixed,p0,1,steady,64,64,1797268534300,local,generated,,,,,,,,,,5063.488541,5061,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,65,65,1797268543317,local,generated,,,,,,,,,,5097.471874,5096,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,66,66,1797268549919,local,generated,,,,,,,,,,5236.028645,5235,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,67,67,1797268556607,local,generated,,,,,,,,,,5255.551562,5254,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,68,68,1797268563273,local,generated,,,,,,,,,,5256.603124,5254,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,69,69,1797268569957,local,generated,,,,,,,,,,5345.816666,5345,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,70,70,1797268576742,local,generated,,,,,,,,,,5293.660937,5292,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,71,71,1797268583538,local,generated,,,,,,,,,,5298.992708,5298,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,72,72,1797268590291,local,generated,,,,,,,,,,5262.767187,5261,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,73,73,1797268596966,local,generated,,,,,,,,,,5278.130208,5278,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,74,74,1797268603645,local,generated,,,,,,,,,,5352.465104,5350,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,75,75,1797268612914,local,generated,,,,,,,,,,5201.412499,5200,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,76,76,1797268619594,local,generated,,,,,,,,,,5298.62552,5296,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,77,77,1797268626344,local,generated,,,,,,,,,,5333.405207,5331,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,78,78,1797268633097,local,generated,,,,,,,,,,5300.622395,5300,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,79,79,1797268639852,local,generated,,,,,,,,,,5321.103124,5320,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,80,80,1797268646612,local,generated,,,,,,,,,,5350.070832,5349,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,81,81,1797268653384,local,generated,,,,,,,,,,5339.785937,5339,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,82,82,1797268660165,local,generated,,,,,,,,,,5355.495311,5354,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,83,83,1797268666939,local,generated,,,,,,,,,,5330.941666,5329,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,84,84,1797268673694,local,generated,,,,,,,,,,5339.83802,5338,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,85,85,1797268682987,local,generated,,,,,,,,,,5196.977603,5195,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,86,86,1797268689646,local,generated,,,,,,,,,,5340.714062,5339,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,87,87,1797268696428,local,generated,,,,,,,,,,5403.635416,5402,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,88,88,1797268703303,local,generated,,,,,,,,,,5456.299478,5453,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,89,89,1797268710144,local,generated,,,,,,,,,,5386.830207,5386,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,90,90,1797268717019,local,generated,,,,,,,,,,5358.251041,5357,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,91,91,1797268723797,local,generated,,,,,,,,,,5414.222395,5412,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,92,92,1797268730658,local,generated,,,,,,,,,,5377.565624,5376,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,93,93,1797268737577,local,generated,,,,,,,,,,5331.11302,5329,,,0,I am hungry. Can I have some water and food? Thank you.
+P0-fixed,p0,0,steady,94,94,1797268744361,local,generated,,,,,,,,,,5378.746874,5376,,,0,I am hungry. Can I have some water and food? Thank you.
+P1-fixed,p1,1,steady,33,33,1797268460402,remote,generated,,,,,,,,,,646.75,643,521.66,0.06,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,34,34,1797268464887,remote,generated,,,,,,,,,,463.167708,460,449.99,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,35,35,1797268466806,remote,generated,,,,,,,,,,297.458333,295,264.88,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,36,36,1797268468716,remote,generated,,,,,,,,,,291.634896,289,265.89,0.06,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,37,37,1797268470637,remote,generated,,,,,,,,,,398.579687,394,261.04,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,38,38,1797268472555,remote,generated,,,,,,,,,,295.995313,293,262.44,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,39,39,1797268474458,remote,generated,,,,,,,,,,311.08125,309,265.18,0.08,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,40,40,1797268476438,remote,generated,,,,,,,,,,451.123437,449,416.62,0.08,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,41,41,1797268478383,remote,generated,,,,,,,,,,384.783854,382,270.82,0.07,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,42,42,1797268480297,remote,generated,,,,,,,,,,287.233854,285,267.79,0.06,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,43,43,1797268482237,remote,generated,,,,,,,,,,286.284896,283,263.29,0.06,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,44,44,1797268486647,remote,generated,,,,,,,,,,512.008334,508,467.94,0.06,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,45,45,1797268488577,remote,generated,,,,,,,,,,345.458854,341,275.17,0.07,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,46,46,1797268490511,remote,generated,,,,,,,,,,333.217187,331,264.38,0.08,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,47,47,1797268492495,remote,generated,,,,,,,,,,295.541146,292,257.71,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,48,48,1797268494427,remote,generated,,,,,,,,,,309.084896,306,264.19,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,49,49,1797268496334,remote,generated,,,,,,,,,,284.459375,282,257.86,0.04,472,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,50,50,1797268498301,remote,generated,,,,,,,,,,324.2375,320,263.34,0.1,472,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,51,51,1797268500239,remote,generated,,,,,,,,,,287.788021,285,261.82,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,52,52,1797268502183,remote,generated,,,,,,,,,,437.8,436,317.02,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,53,53,1797268504145,remote,generated,,,,,,,,,,319.144271,316,267.64,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,54,54,1797268508479,remote,generated,,,,,,,,,,696.333334,694,632.27,0.07,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,55,55,1797268510607,remote,generated,,,,,,,,,,299.132812,296,268.08,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,56,56,1797268512516,remote,generated,,,,,,,,,,297.139062,295,260.88,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,57,57,1797268514449,remote,generated,,,,,,,,,,461.840625,458,260.07,0.18,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,58,58,1797268516454,remote,generated,,,,,,,,,,503.811459,500,417.77,0.09,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,59,59,1797268518383,remote,generated,,,,,,,,,,317.25625,311,266.36,0.04,472,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,60,60,1797268520284,remote,generated,,,,,,,,,,296.285417,294,270.4,0.04,472,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,61,61,1797268522222,remote,generated,,,,,,,,,,373.730208,371,261.68,0.04,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,62,62,1797268524135,remote,generated,,,,,,,,,,306.273437,301,268.11,0.07,473,"I am hungry. Could I have some food and water, please? Thank you."
+P1-fixed,p1,0,steady,63,63,1797268526027,remote,generated,,,,,,,,,,292.345834,290,266.12,0.05,473,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi,auto,1,warmup,95,95,1797268780134,remote,generated,CLOUD,Keep cloud,0,False,5209.76,367.2069961892728,62,0,238.7930038107272,608.789583,606,509.92,0.04,475,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi,auto,0,online,96,96,1797268784512,remote,generated,CLOUD,Keep cloud,0,False,5209.76,430.4091065024772,33,0,198.5908934975228,633.422396,629,503.77,0.05,475,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi,auto,0,offline,97,97,1797268794712,local,generated,LOCAL,Cloud offline,1,False,5209.76,489.986374551734,-1,-1,89.76000000000022,5122.535416,5120,,,0,I am hungry. Can I have some water and food? Thank you.
+AUTO-wifi,auto,0,restored,98,98,1797268813452,local,generated,LOCAL,Cloud offline,1,False,5182.832,489.986374551734,-1,-1,97.83200000000033,5087.323957,5085,,,0,I am hungry. Can I have some water and food? Thank you.
+AUTO-wifi,auto,0,offline,99,99,1797268828175,local,generated,LOCAL,Cloud offline,1,False,5153.4824,489.986374551734,-1,-1,78.48239999999987,5077.049479,5075,,,0,I am hungry. Can I have some water and food? Thank you.
+AUTO-wifi,auto,0,restored,100,100,1797268846873,remote,generated,CLOUD,Cloud faster,2,False,5129.93768,479.99112813274365,22,0,72.00887186725635,555.698438,552,541.76,0.04,476,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi,auto,0,offline,101,101,1797268857075,local,generated,LOCAL,Cloud offline,3,False,5129.93768,508.5904621862138,-1,-1,23.93768,5109.62552,5106,,,0,I am hungry. Can I have some water and food? Thank you.
+AUTO-wifi,auto,0,restored,102,102,1797268875749,remote,generated,CLOUD,Cloud faster,4,False,5122.756376,523.1367896929205,26,0,40.1367896929205,486.177604,483,462.44,0.04,477,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi-25s,auto,1,warmup,103,103,1797268901383,remote,generated,CLOUD,Keep cloud,4,False,5122.756376,529.5427527850444,10,0,166.4572472149556,699.276042,696,612.99,0.05,477,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi-25s,auto,0,online,104,104,1797268905871,remote,generated,CLOUD,Keep cloud,4,False,5122.756376,559.4393264712447,31,0,55.560673528755274,618.785416,615,496.81,0.06,477,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi-25s,auto,0,offline,105,105,1797268916096,local,generated,LOCAL,Cloud offline,5,False,5122.756376,576.1075285298714,-1,-1,26.756376000000273,5098.023437,5096,,,0,I am hungry. Can I have some water and food? Thank you.
+AUTO-wifi-25s,auto,0,restored,106,106,1797268947777,remote,generated,CLOUD,Cloud faster,6,False,5114.7294632,579.0923488646717,22,0,113.90765113532825,697.628646,693,590.77,0.04,477,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi-25s,auto,0,offline,107,107,1797268958087,local,generated,LOCAL,Cloud offline,7,False,5114.7294632,611.1752699709099,-1,-1,58.72946320000028,5058.306249,5056,,,0,I am hungry. Can I have some water and food? Thank you.
+AUTO-wifi-25s,auto,0,restored,108,108,1797268989726,remote,generated,CLOUD,Cloud faster,8,False,5097.11062424,607.2106442052701,27,0,120.78935579472989,732.722396,728,631.43,0.05,477,"I am hungry. Could I have some food and water, please? Thank you."
+AUTO-wifi-25s,auto,0,offline,109,109,1797269000111,local,generated,LOCAL,Cloud offline,9,False,5097.11062424,646.2226889796369,-1,-1,40.11062424000011,5059.818229,5057,,,0,I am hungry. Can I have some water and food? Thank you.
+AUTO-wifi-25s,auto,0,restored,110,110,1797269031760,remote,generated,CLOUD,Cloud faster,10,False,5085.077436968,639.0914509436891,24,0,37.9085490563109,681.971355,677,576.51,0.03,477,"I am hungry. Could I have some food and water, please? Thank you."
