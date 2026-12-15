@@ -16,7 +16,7 @@ choose the clip once. Then this script repeats start-trial + REPLAY.
 Usage:
   uv run python eval/run_trials.py --condition p1-rtt0 --reps 30 \
       --clip-seconds 17 --settle-seconds 8 --mode remote \
-      --url http://121.41.19.165:8080
+      --url http://192.168.1.10:8080
 """
 
 from __future__ import annotations
@@ -112,9 +112,9 @@ def main() -> int:
     ap.add_argument("--package", default="com.sign2speak.app.perf")
     ap.add_argument("--activity", default=".MainActivity")
     ap.add_argument("--mode", default="p1",
-                    choices=["p0", "p1", "p2", "remote", "local"])
+                    choices=["p0", "p1", "p2", "auto", "remote", "local"])
     ap.add_argument("--classifier-version", default="islr-conv1d-transformer-v1")
-    ap.add_argument("--url", default="http://121.41.19.165:8080")
+    ap.add_argument("--url", default="", help="Windows PC URL (metadata only)")
     ap.add_argument("--device", default=None)
     ap.add_argument("--adb", dest="adb_path", default=shutil.which("adb") or "adb")
     ap.add_argument("--node", default=shutil.which("node") or "node")
