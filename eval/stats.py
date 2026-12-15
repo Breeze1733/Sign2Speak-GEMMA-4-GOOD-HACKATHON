@@ -21,6 +21,7 @@ import argparse
 import csv
 import json
 import math
+from statistics import median
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -107,6 +108,8 @@ def parse_run(run_dir: Path) -> dict:
             if sub is None:
                 continue
             ret = next((x for x in rel if x.get("event") == "sentence_returned"), None)
+            decision = next((x for x in rel if x.get("event") == "partition_decision"), {})
+            result = next((x for x in rel if x.get("event") == "partition_result"), {})
             gs = next((x for x in rel if x.get("event") == "generation_status"), None)
             rr = next((x for x in rel if x.get("event") == "remote_response"), None)
             fail = next((x for x in rel if x.get("event") in
@@ -137,17 +140,35 @@ def parse_run(run_dir: Path) -> dict:
                 status = server["status"]
 
             network_ms = None
-            if isinstance(client_ms, (int, float)) and isinstance(queue_ms, (int, float)) \
+            if source == "remote" and isinstance(client_ms, (int, float)) and isinstance(queue_ms, (int, float)) \
                     and isinstance(infer_ms, (int, float)):
                 network_ms = client_ms - queue_ms - infer_ms
 
+            elapsed = (ret or {}).get("submit_to_return_ms")
+            if not isinstance(elapsed, (int, float)) or elapsed < 0:
+                elapsed = ns_delta_ms((ret or {}).get("t_ns"), sub.get("submitted_ns"))
+            placement = decision.get("placement", "")
+            predicted = decision.get({"LOCAL": "local_ms", "CLOUD": "cloud_ms"}.get(placement, ""))
             sentence_rows.append({
+                "placement": placement,
+                "reason": decision.get("reason", ""),
+                "switches": decision.get("switches"),
+                "predicted_ms": predicted,
+                "prediction_error_ms": abs(predicted - client_ms)
+                    if predicted is not None and status == "generated" and source in ("remote", "local")
+                    and client_ms is not None else None,
+                "route_ms": result.get("actual_ms"),
+                "rtt_ms": decision.get("rtt_ms"),
+                "queue_depth": decision.get("queue_depth"),
+                "fallback": result.get("fallback", False) or any(x.get("event") == "remote_fallback" for x in rel),
+                "payload_bytes": sum(x.get("bytes_up", 0) + x.get("bytes_down", 0)
+                                     for x in rel if x.get("event") == "m5_payload"),
                 "session": session,
                 "trial_id": trial_id,
                 "request_id": rid,
                 "trigger": sub.get("trigger", ""),
                 "glosses": sub.get("glosses", ""),
-                "submit_to_text_ms": ns_delta_ms((ret or {}).get("t_ns"), sub.get("submitted_ns")),
+                "submit_to_text_ms": elapsed,
                 "client_ms": client_ms if isinstance(client_ms, (int, float)) else None,
                 "server_queue_ms": queue_ms if isinstance(queue_ms, (int, float)) else None,
                 "server_inference_ms": infer_ms if isinstance(infer_ms, (int, float)) else None,
@@ -277,7 +298,7 @@ def fmt(value, digits=1) -> str:
 def metric_line(name: str, values: list[float]) -> str:
     if not values:
         return f"| {name} | 0 | — | — | — | — | — |"
-    return (f"| {name} | {len(values)} | {fmt(mean(values))} | {fmt(pct(values,50))} "
+    return (f"| {name} | {len(values)} | {fmt(mean(values))} | {fmt(median(values))} "
             f"| {fmt(pct(values,95))} | {fmt(min(values))} | {fmt(max(values))} |")
 
 
@@ -314,9 +335,28 @@ def build_report(runs: list[dict]) -> str:
             lines.append(f"- {k}: {', '.join(sorted(vals))}")
         lines.append(f"- runs: {len(group)}, sentences: {len(sent)}")
         lines.append("")
+        auto = [s for s in sent if s["placement"]]
+        if auto:
+            lines.append(f"- AUTO decisions: {dict(Counter(s['placement'] for s in auto))}")
+            lines.append(f"- Success: {sum(s['status'] == 'generated' for s in auto)/len(auto):.1%}, "
+                         f"fallback: {sum(s['fallback'] for s in auto)/len(auto):.1%}")
+            switches = 0
+            for run in group:
+                previous = {}
+                for row in run["sentences"]:
+                    key = row["session"]
+                    if row["placement"] in ("LOCAL", "CLOUD"):
+                        switches += int(key in previous and previous[key] != row["placement"])
+                        previous[key] = row["placement"]
+            lines.append(f"- Observed AUTO switches: {switches}")
+            lines.append("")
+        lines.append(f"- M5 recorded payload (bytes): {sum(s['payload_bytes'] for s in sent)}")
         lines.append("| metric | n | mean | p50 | p95 | min | max |")
         lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
         lines.append(metric_line("submit_to_text", [s["submit_to_text_ms"] for s in sent if s["submit_to_text_ms"] is not None]))
+        if auto:
+            lines.append(metric_line("AUTO absolute prediction error",
+                                     [s["prediction_error_ms"] for s in auto if s["prediction_error_ms"] is not None]))
         lines.append(metric_line("client_total", [s["client_ms"] for s in sent if s["client_ms"] is not None]))
         lines.append(metric_line("server_queue", [s["server_queue_ms"] for s in sent if s["server_queue_ms"] is not None]))
         lines.append(metric_line("server_inference", [s["server_inference_ms"] for s in sent if s["server_inference_ms"] is not None]))
@@ -361,8 +401,30 @@ def build_report(runs: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def compare_auto(runs: list[dict]) -> str:
+    """Compare ordered replays only when all three inputs can be aligned."""
+    modes = {r["meta"].get("mode"): r["sentences"] for r in runs}
+    if len(runs) != 3 or set(modes) != {"p0", "p1", "auto"}:
+        return ""
+    series = [modes[m] for m in ("p0", "p1", "auto")]
+    inputs = [[s["glosses"] for s in rows] for rows in series]
+    if not inputs[0] or not all(inputs[0]) or inputs[0] != inputs[1] or inputs[0] != inputs[2]:
+        return "Comparison skipped: ordered gloss inputs differ or are missing."
+    matched = [trio for trio in zip(*series) if all(
+        s["status"] == "generated" and s["submit_to_text_ms"] is not None for s in trio)
+        and trio[0]["source"] == "local" and trio[1]["source"] == "remote"
+        and trio[2]["placement"] in ("LOCAL", "CLOUD")]
+    if not matched:
+        return "Comparison skipped: no matched successes."
+    p0, p1, auto = [sum(s["submit_to_text_ms"] for s in rows) for rows in zip(*matched)]
+    return (f"Matched successes {len(matched)}/{len(inputs[0])}. "
+            f"Cumulative ms: P0 {p0:.1f}, P1 {p1:.1f}, AUTO {auto:.1f}. "
+            f"Saving vs best fixed mode: {min(p0, p1) - auto:.1f} ms.")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Aggregate Sign2Speak evaluation runs")
+    ap.add_argument("--compare-auto", action="store_true", help="compare three matched replay runs")
     ap.add_argument("root", type=Path, help="directory containing run subdirectories")
     ap.add_argument("--out", type=Path, default=None, help="output directory (default: <root>/analysis)")
     args = ap.parse_args()
@@ -385,20 +447,28 @@ def main() -> int:
     out_dir = args.out or (root / "analysis")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    (out_dir / "report.md").write_text(build_report(runs), encoding="utf-8")
+    report = build_report(runs)
+    if args.compare_auto:
+        comparison = compare_auto(runs)
+        if not comparison:
+            ap.error("--compare-auto needs exactly one run each for p0, p1 and auto")
+        report += "\n## Matched replay\n\n" + comparison + "\n"
+    (out_dir / "report.md").write_text(report, encoding="utf-8")
 
     with (out_dir / "summary.csv").open("w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh)
+        extra = ["placement", "reason", "switches", "predicted_ms", "prediction_error_ms", "fallback", "payload_bytes",
+                 "route_ms", "rtt_ms", "queue_depth"]
         w.writerow(["condition", "run", "session", "trial_id", "request_id", "trigger",
                     "glosses", "status", "source", "submit_to_text_ms", "client_ms",
-                    "server_queue_ms", "server_inference_ms", "network_ms", "text"])
+                    "server_queue_ms", "server_inference_ms", "network_ms", "text", *extra])
         for r in runs:
             for s in r["sentences"]:
                 w.writerow([r["condition"], r["run"], s["session"], s["trial_id"],
                             s["request_id"], s["trigger"], s["glosses"], s["status"],
                             s["source"], s["submit_to_text_ms"], s["client_ms"],
                             s["server_queue_ms"], s["server_inference_ms"],
-                            s["network_ms"], s["text"]])
+                            s["network_ms"], s["text"], *(s[k] for k in extra)])
 
     print(f"wrote {out_dir/'report.md'}")
     print(f"wrote {out_dir/'summary.csv'}")
