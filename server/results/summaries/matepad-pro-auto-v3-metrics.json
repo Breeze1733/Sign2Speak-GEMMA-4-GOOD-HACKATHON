@@ -1,0 +1,26 @@
+{
+  "AUTO-link": {
+    "n": 43,
+    "p50": 848.970312,
+    "p95": 5128.570312,
+    "mean": 1273.3298447209302,
+    "total": 54753.183323,
+    "remote": 39,
+    "fallback": 1,
+    "switches": 2,
+    "prediction_mae": 185.8459303164902,
+    "payload_bytes": 18633
+  },
+  "AUTO-queue": {
+    "n": 7,
+    "p50": 1029.268229,
+    "p95": 4076.636979,
+    "mean": 2167.6593745714285,
+    "total": 15173.615622,
+    "remote": 7,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": 200.93564324209126,
+    "payload_bytes": 3296
+  }
+}

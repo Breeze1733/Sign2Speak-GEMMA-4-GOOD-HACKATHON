@@ -143,3 +143,25 @@ python eval/verify_replay.py $clips --m3 .edge/p2.jsonl --m5 .edge/p1.jsonl --ou
 $roots = Get-ChildItem $r -Directory | Where-Object Name -Match '^[0-9]{2}-' | Sort-Object Name | ForEach-Object FullName
 python -B eval/verify_fixed.py @roots --server .edge/p1.jsonl --out "$r/verified"
 ```
+
+## AUTO 3.0 单设备网络变化
+
+在已有受限局域网规则下使用专用服务进程，设置本机地址 `$pc`、平板地址 `$tablet`、USB 序列号 `$serial` 和新的实验目录 `$r`。服务和采集端使用同一个配置文件。不要覆盖已有实验。正常启动省略两个测试选项。
+
+```powershell
+New-Item -ItemType Directory $r -ErrorAction Stop
+Set-Content "$r/profile.json" -Value '{}' -Encoding ascii
+python server/edge.py --host $pc --test-client $tablet --test-link "$r/profile.json"
+```
+
+另开终端，在平板计时版静音、已完成校准和回放后运行。三个输出目录必须分别保留。
+
+```powershell
+python eval/part_c_fixed.py --device $serial --out "$r/queue" --load-pc $pc
+python eval/part_c_fixed.py --device $serial --out "$r/network" --test-link "$r/profile.json" --reps 3
+python eval/part_c_fixed.py --device $serial --out "$r/windows" --test-link "$r/profile.json" --replay --reps 1
+python eval/verify_fixed.py "$r/queue" "$r/network" --server .edge/p1.jsonl --out "$r/verified"
+python eval/verify_replay.py "$r/windows" --m3 .edge/p2.jsonl --m5 .edge/p1.jsonl --out "$r/verified/replays.csv"
+```
+
+按客户端地址匹配，其他来源不加延迟。每次请求增加一次固定延迟，带宽阶段按每个消息体分块的字节数 × 8 / Mbps 换算传输时间。重传阶段按每块向上取整的 1460 字节段独立抽样，每个命中增加 200 ms，随机种子 1218。随机序列受探测顺序影响，以 profile.ndjson 为准。此模型不修改网卡，不模拟 TCP 拥塞控制，也不测量真实丢包。超时阶段给全部请求增加 1800 ms，拒绝阶段只对组句返回 503。两类故障分别检查主动选路和单次回退。

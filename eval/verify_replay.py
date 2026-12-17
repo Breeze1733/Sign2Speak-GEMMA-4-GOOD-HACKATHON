@@ -51,7 +51,7 @@ def summarize(mode, events, pc, translations):
     elapsed = ((int(returns[-1]["t_ns"]) - int(first_hand)) / 1e6
                if returns and first_hand else None)
     waits = [e["submit_to_return_ms"] for e in returns]
-    return dict(mode=mode, trial=events[0]["trial_id"], local=local, sent=len(sent), busy=dropped,
+    return dict(mode=mode, phase=events[0].get("phase", ""), trial=events[0]["trial_id"], local=local, sent=len(sent), busy=dropped,
                 effective=len(windows), effective_ratio=len(windows) / attempts,
                 windows_per_s=(len(windows)-1)/duration if duration else None,
                 p50_ms=median(times), p95_ms=pct(times, 95),

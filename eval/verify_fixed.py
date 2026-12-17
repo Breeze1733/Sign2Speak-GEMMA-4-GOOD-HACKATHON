@@ -66,6 +66,12 @@ def verify(folder, server):
             prediction = dec.get("local_ms" if source == "local" else "cloud_ms")
             payload = sum(e.get("bytes_up", 0) + e.get("bytes_down", 0)
                           for e in events if e["event"] == "m5_payload")
+            extra = {}
+            if any(e["event"] == "m5_estimate" and "worker_wait_ms" in e for e in events):
+                extra["worker_wait_ms"] = one("m5_estimate")["worker_wait_ms"]
+                if res.get("fallback"):
+                    one("remote_fallback")
+                    one("local_response")
             yield dict(condition=meta["condition"], mode=mode, warmup=int(filename == "warmup.ndjson"),
                        phase=sub.get("phase", "steady"), trial=trial, request_id=rid,
                        submitted_wall_ms=sub["wall_ms"], source=source, status=ret["status"],
@@ -76,7 +82,7 @@ def verify(folder, server):
                        m5_ms=ret["submit_to_return_ms"], client_ms=ret["client_ms"],
                        server_inference_ms=ret["server_inference_ms"] if key else None,
                        server_queue_ms=ret["server_queue_ms"] if key else None,
-                       payload_bytes=payload, text=ret["text"]), key
+                       payload_bytes=payload, text=ret["text"], **extra), key
 
 
 def main():
