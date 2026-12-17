@@ -1,6 +1,11 @@
 package com.sign2speak.app
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
+import android.os.SystemClock
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.mediapipe.tasks.vision.facelandmarker.FaceLandmarkerResult
@@ -85,6 +90,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Serialises translations so sentences are produced/displayed in submission order. */
     private val translationMutex = Mutex()
     @Volatile private var router = makeRouter()
+    private val network = application.getSystemService(ConnectivityManager::class.java)
+    private var watcher: ConnectivityManager.NetworkCallback? = null
+    private var calibration: kotlinx.coroutines.Job? = null
+    private var controllerGeneration = 0L
+    private var boundary = true
+    private var manualCutoff = -1L
+    @Volatile private var lastActivity = SystemClock.elapsedRealtime()
+    @Volatile private lateinit var m3: AutoRecognition
     private var polling: kotlinx.coroutines.Job? = null
     private var foreground = false
     private var modelJob: kotlinx.coroutines.Job? = null
@@ -104,14 +117,75 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun makeRouter() = TranslationRouter(RemoteConfig(
         storedConfig.remoteUrl, storedConfig.remoteToken, BuildConfig.REMOTE_MODEL_VERSION
-    ))
+    )).also { it.profile = PerformanceProfileStore(getApplication(), it.config).open() }
+
+    private suspend fun calibrate(target: TranslationRouter, recognition: AutoRecognition) {
+        val words = listOf("hungry", "water", "sleep", "food", "thankyou")
+        val failed = mutableMapOf<String, Long>()
+        while (kotlin.coroutines.coroutineContext.isActive && router === target) {
+            delay(1200)
+            val now = SystemClock.elapsedRealtime()
+            val state = _state.value
+            if (now - lastActivity < 4000 || state.isTranslating || state.handDetected ||
+                state.pendingGlosses.isNotEmpty() || !translationMutex.tryLock()) continue
+            try {
+                val h = target.monitor.latest
+                target.bindBackend(gloss2Text.backend, gloss2Text.generation)
+                if (h != null && h.backend != target.pcBackend) {
+                    target.pcBackend = h.backend
+                    target.profile.reset("cloud")
+                }
+                for (part in listOf("m3-local", "m3-pc", "m5-pc", "m5-local")) {
+                    if (now < (failed[part] ?: 0L)) continue
+                    val pc = part.endsWith("pc")
+                    try {
+                        if (part.startsWith("m3")) {
+                            if (recognition.calibrate(getApplication(), target.config, h, pc, PerfTrace.current)) break
+                            continue
+                        }
+                        if (pc && (h == null || !h.m5Ready || now - h.at > 15000 || h.depth > 0)) continue
+                        if (!pc && !gloss2Text.isAvailable) continue
+                        val stats = target.profile.sample(target.key(pc))
+                        if (stats.n >= 3) continue
+                        val runner = if (pc) RemoteGlossToText(target.config.copy(
+                            connectTimeoutMs = 2000, readTimeoutMs = 10000)) else localGlossToText
+                        val id = "cal-" + UUID.randomUUID()
+                        val result = runner.translate(words, "friendly", PerfTrial(0L, ""), id, id, 1)
+                        check(result.isRealSentence)
+                        val first = target.profile.cold(if (pc) "cloud" else "local")
+                        target.observe(5, result, pc, PerfTrial(0L, ""), id)
+                        PerfTrace.event("calibration", PerfTrace.current, "module" to "m5", "pc" to pc, "first" to first,
+                            "ms" to (result.clientMs ?: 0.0), "samples" to stats.n)
+                    } catch (e: Exception) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        failed[part] = SystemClock.elapsedRealtime() + 60000L
+                        PerfTrace.event("calibration_error", PerfTrace.current, "part" to part,
+                            "type" to e.javaClass.simpleName)
+                    }
+                    break
+                }
+            } finally { translationMutex.unlock() }
+        }
+    }
 
     fun setForeground(active: Boolean) {
         foreground = active
         polling?.cancel()
+        calibration?.cancel()
+        watcher?.let { network.unregisterNetworkCallback(it) }
+        watcher = null
         val current = router
         if (active && storedConfig.pipelineMode == "auto") {
             if (!gloss2Text.isAvailable && modelJob?.isActive != true) syncModel()
+            val recognition = m3
+            watcher = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = current.monitor.refresh()
+                override fun onLost(network: Network) = current.monitor.refresh()
+            }.also { network.registerDefaultNetworkCallback(it) }
+            calibration = viewModelScope.launch(Dispatchers.IO) {
+                try { calibrate(current, recognition) }
+                finally { recognition.closeProbe() }
+            }
             polling = viewModelScope.launch(Dispatchers.IO) { current.monitor.poll(current.config) }
         }
     }
@@ -145,6 +219,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var lastHandSeenMs         = 0L
 
     init {
+        m3 = AutoRecognition(router.profile, classifierVersion)
         _state.update {
             it.copy(
                 pipelineMode    = storedConfig.pipelineMode,
@@ -206,7 +281,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val submittedNs = PerfTrace.now()
         val submittedTrial = PerfTrace.current
         pipelineScope.launch {
-            controller?.suppressBefore(controller?.lastWindowId() ?: -1L)
+            manualCutoff = controller?.lastWindowId() ?: -1L
+            controller?.suppressBefore(manualCutoff)
+            boundary = true
             val glosses = glossBuffer.currentGlosses().also { glossBuffer.clear() }
             if (glosses.isEmpty()) return@launch
             startTranslation(glosses, "manual", submittedNs, submittedTrial)
@@ -246,6 +323,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             controller?.close()
             controller = null
             controllerMode = null
+            boundary = true
             glossBuffer.clear()
             lastStableLabel = ""
             currentSign = ""
@@ -276,6 +354,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (next.pipelineMode != "p0") clearBuffer()
         storedConfig = next
         router = makeRouter()
+        m3 = AutoRecognition(router.profile, classifierVersion)
         setForeground(foreground)
         _state.update { it.copy(decision = "") }
     }
@@ -285,10 +364,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Pipeline-thread only. Creates the controller matching the current mode. */
     private fun ensureController(mode: String): RecognitionController {
+        val path = if (mode == "auto") {
+            if (m3.policy.remote) "p2" else "p0"
+        } else mode
         val existing = controller
-        if (existing != null && controllerMode == mode) return existing
+        if (existing != null && controllerMode == path) return existing
+        val generation = ++controllerGeneration
+        existing?.invalidate()
         existing?.close()
-        val created: RecognitionController = when (mode) {
+        lastRecognitionSerial = -1L
+        val created: RecognitionController = when (path) {
             "p2" -> RemoteRecognitionController(
                 configProvider = {
                     val target = storedConfig
@@ -298,12 +383,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         modelVersion = classifierVersion,
                     )
                 },
-                sessionId = appSessionId,
+                sessionId = "$appSessionId-$generation",
                 deliver = { event, ctx ->
-                    pipelineScope.launch { handleRecognition(event, ctx) }
+                    pipelineScope.launch {
+                        if (generation == controllerGeneration && controller?.currentEpoch() == ctx.recognitionEpoch &&
+                            (event.windowId > manualCutoff || event.status == "no_hand")) handleRecognition(event, ctx)
+                    }
                 },
                 onStatus = { status ->
-                    _state.update { it.copy(lastM3Status = status) }
+                    pipelineScope.launch {
+                        if (generation != controllerGeneration) return@launch
+                        _state.update { it.copy(lastM3Status = status) }
+                        if (_state.value.pipelineMode == "auto") {
+                            if (status == "busy") m3.window(router.monitor.latest, true, 0.0, dropped = true)
+                            if (status in listOf("timeout", "error", "unconfigured") || status.startsWith("http_")) {
+                                m3.failure()
+                                m3.decide(router.monitor.latest, PerfTrace.current)
+                                ensureController("auto")
+                            }
+                        }
+                    }
                 },
             )
             else -> LocalRecognitionController(getApplication()) { event, ctx ->
@@ -311,7 +410,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         controller = created
-        controllerMode = mode
+        manualCutoff = -1L
+        controllerMode = path
         return created
     }
 
@@ -341,6 +441,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         controller?.invalidate()
         pipelineScope.launch {
             controller?.clear()
+            boundary = true
             glossBuffer.clear()
             lastStableLabel        = ""
             lastTranslatedSentence = ""
@@ -401,6 +502,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "episode_id" to perf.episodeId, "removed_ns" to perf.observedNs.toString())
         }
 
+        if (hasHand) lastActivity = SystemClock.elapsedRealtime()
+        if (_state.value.pipelineMode == "auto") {
+            val h = router.monitor.latest
+            val emergency = m3.policy.remote && !m3.available(h)
+            if (emergency || (boundary && hasHand)) {
+                m3.decide(h, perf.trial)
+                boundary = false
+            }
+        }
         val ctl = ensureController(_state.value.pipelineMode)
         val ctx = RecognitionContext(
             perf = perf,
@@ -419,6 +529,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } else if (lastHandSeenMs > 0L && now - lastHandSeenMs >= 3_000L) {
             // Aucune main depuis 3 s → envoyer à Gemma si des mots sont en attente.
             ctl.endUtterance()
+            boundary = true
+            if (_state.value.pipelineMode == "auto") m3.flush(router.monitor.latest)
             val glosses = glossBuffer.currentGlosses()
             if (glosses.isNotEmpty()) {
                 glossBuffer.clear()
@@ -449,6 +561,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * thread) and remote responses (posted to the pipeline dispatcher).
      */
     private fun handleRecognition(event: RecognitionEvent, ctx: RecognitionContext) {
+        // A new local controller has no prediction until its first complete window.
+        if (event.source == "local" && event.windowId == 0L) return
+        if (event.inferred && event.hasHand && event.windowId > 0) {
+            PerfTrace.event("m3_result", ctx.trial, "source" to event.source, "window_id" to event.windowId,
+                "client_ms" to event.clientMs, "bytes" to event.payloadBytes, "frame_id" to ctx.perf.frameId)
+        }
+        if (_state.value.pipelineMode == "auto" && event.inferred && event.hasHand && event.windowId > 0) {
+            m3.window(router.monitor.latest, event.source == "remote", event.clientMs,
+                event.payloadBytes, service = event.serverTotalMs)
+        }
         if (!event.inferred) {
             _state.update { it.copy(lastM3Status = event.status) }
             return
@@ -534,6 +656,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             "glosses" to glosses.joinToString(" "))
         val style = _state.value.style
         val mode = _state.value.pipelineMode
+        lastActivity = SystemClock.elapsedRealtime()
+        val remoteAtSubmit = controllerMode == "p2"
         val routeAtSubmit = router
         val submittedMs = if (submittedNs > 0L) submittedNs / 1_000_000L else android.os.SystemClock.elapsedRealtime()
         val epochAtSubmit = sessionEpoch.get()
@@ -551,7 +675,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 PerfTrace.event("generation_started", trial, "request_id" to requestId, "mode" to mode)
 
                 val outcome = if (mode == "auto") {
+                    routeAtSubmit.bindBackend(gloss2Text.backend, gloss2Text.generation)
                     routeAtSubmit.route(glosses.size, trial, requestId, submittedMs, localGlossToText,
+                        remoteM3 = remoteAtSubmit,
                         run = { it.translate(glosses, style, trial, requestId, sessionId, sentenceId) },
                         show = { trace ->
                             if (sessionEpoch.get() == epochAtSubmit) {
@@ -680,6 +806,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     override fun onCleared() {
+        setForeground(false)
         super.onCleared()
         controller?.close()
         controller = null

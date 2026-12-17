@@ -177,6 +177,7 @@ class RemoteSignRecognizer(
                 )
 
                 connection = (URL(config.endpoint()).openConnection() as HttpURLConnection).apply {
+                    instanceFollowRedirects = false
                     requestMethod = "POST"
                     connectTimeout = config.connectTimeoutMs
                     readTimeout = config.readTimeoutMs
@@ -245,6 +246,7 @@ class RemoteSignRecognizer(
                     resultSerial = id,
                     status = json.optString("status", "ok"),
                     clientMs = elapsed,
+                    payloadBytes = body.size + raw.toByteArray(Charsets.UTF_8).size,
                     serverQueueMs = optDoubleOrNull(json, "queue_ms"),
                     serverPreprocessMs = optDoubleOrNull(json, "preprocess_ms"),
                     serverInferenceMs = optDoubleOrNull(json, "inference_ms"),

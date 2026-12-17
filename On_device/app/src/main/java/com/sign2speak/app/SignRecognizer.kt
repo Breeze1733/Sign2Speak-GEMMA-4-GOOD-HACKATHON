@@ -114,6 +114,15 @@ class SignRecognizer(private val context: Context) {
         )
     }
 
+    internal fun probe(frames: List<FloatArray>): Double {
+        check(frameBuffer.isEmpty() && interpreter != null)
+        frameBuffer.addAll(frames)
+        val start = android.os.SystemClock.elapsedRealtimeNanos()
+        runInference(true)
+        check(inferenceCount == 1L)
+        return (android.os.SystemClock.elapsedRealtimeNanos() - start) / 1e6
+    }
+
     private fun runInference(hasHand: Boolean) {
         val seqList = frameBuffer.toList()
         val T = seqList.size

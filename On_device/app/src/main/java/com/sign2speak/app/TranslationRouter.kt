@@ -5,11 +5,14 @@ import android.os.SystemClock
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.isActive
 import org.json.JSONObject
 
 class RuntimeMonitor {
+    private val wake = Channel<Unit>(Channel.CONFLATED)
+    fun refresh() { wake.trySend(Unit) }
     @Volatile var latest: Health? = null
         private set
 
@@ -25,16 +28,19 @@ class RuntimeMonitor {
                     conn.useCaches = false
                     check(conn.responseCode == 200)
                     val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-                    check(json.getBoolean("model_loaded") && json.getString("status") == "ok")
-                    check(json.getString("model_version") == config.modelVersion)
+                    val ready = json.optBoolean("model_loaded") && json.optString("status") == "ok" &&
+                        json.optString("model_version") == config.modelVersion
                     val end = SystemClock.elapsedRealtime()
-                    Health(end, (end - start).toDouble(), json.getInt("queue_depth").coerceAtLeast(0))
+                    Health(end, (end - start).toDouble(), json.optInt("queue_depth").coerceAtLeast(0),
+                        if (json.optBoolean("classifier_loaded")) json.optString("classifier_version") else "",
+                        json.optInt("classifier_queue_depth"), json.optString("backend"), ready,
+                        json.optString("classifier_model_sha256"))
                 } finally {
                     conn.disconnect()
                 }
             }.getOrNull()
             if (currentCoroutineContext().isActive) latest = sample
-            delay((5000L - (SystemClock.elapsedRealtime() - start)).coerceAtLeast(100))
+            withTimeoutOrNull((5000L - (SystemClock.elapsedRealtime() - start)).coerceAtLeast(100)) { wake.receive() }
         }
     }
 }
@@ -70,6 +76,40 @@ class TranslationRouter(
     private val clock: () -> Long = { SystemClock.elapsedRealtime() },
 ) {
     val monitor = RuntimeMonitor()
+    var profile = DevicePerformanceProfile()
+    @Volatile var pcBackend = ""
+    @Volatile var localBackend = ""
+    private var generation = -1L
+    fun bindBackend(backend: String, revision: Long) {
+        if (generation != revision) profile.reset("local")
+        generation = revision
+        localBackend = backend
+    }
+    fun key(pc: Boolean, n: Int = 5) =
+        (if (pc) "cloud.$pcBackend" else "local.$localBackend") + "." + history.bucket(n)
+    fun observe(n: Int, result: TranslationResult, pc: Boolean, trial: PerfTrial, id: String) {
+        val k = key(pc, n)
+        val ms = result.clientMs ?: 0.0
+        if (!result.isRealSentence || ms <= 0) {
+            profile.sample(k).failures++
+            profile.persist(k)
+            return
+        }
+        val path = if (pc) "cloud" else "local"
+        val first = profile.record(path, k, ms)
+        PerfTrace.event("performance_sample", trial, "request_id" to id, "path" to path,
+            "kind" to if (!first) "steady" else if (pc) "first_visit" else "cold", "ms" to ms)
+        if (first) return
+        history.record(n, pc, ms, result.serverInferenceMs, result.serverQueueMs, clock())
+        if (pc && result.serverInferenceMs != null && result.serverQueueMs != null) {
+            val compute = result.serverInferenceMs
+            val overhead = (ms - compute - result.serverQueueMs).coerceAtLeast(.01)
+            profile.sample("$k.compute").add(compute)
+            profile.persist("$k.compute")
+            profile.sample("$k.network").add(overhead)
+            profile.persist("$k.network")
+        }
+    }
     private val history = PerformanceHistory(model)
     private val policy = PartitionPolicy()
 
@@ -78,8 +118,21 @@ class TranslationRouter(
         local: GlossToText, run: suspend (GlossToText) -> TranslationResult,
         show: (DecisionTrace) -> Unit,
         health: Health? = monitor.latest,
+        remoteM3: Boolean = false,
     ): TranslationResult {
-        val cost = history.estimate(n, health)
+        if (health != null && pcBackend != health.backend) {
+            pcBackend = health.backend
+            profile.reset("cloud")
+        }
+        val l = profile.sample(key(false, n))
+        val k = key(true, n)
+        val c = profile.sample(k)
+        history.restore(n, l.mean, profile.sample("$k.compute").mean, profile.sample("$k.network").mean)
+        val base = history.estimate(n, health)
+        val cost = Estimate(l.cost(base.local, profile.cold("local"), base.cloud),
+            c.cost(base.cloud, profile.cold("cloud"), base.local))
+        PerfTrace.event("m5_estimate", trial, "request_id" to id, "local_samples" to l.n,
+            "pc_samples" to c.n, "base_local_ms" to base.local, "base_cloud_ms" to base.cloud)
         val decision = policy.choose(clock(), local.isAvailable, health, cost)
         val trace = DecisionTrace(decision, cost, health)
         trace.log(trial, id)
@@ -91,6 +144,7 @@ class TranslationRouter(
             Placement.CLOUD -> {
                 val remote = run(RemoteGlossToText(config.copy(connectTimeoutMs = 2000,
                     readTimeoutMs = (2 * cost.cloud).toInt().coerceIn(2000, 15000))))
+                observe(n, remote, true, trial, id)
                 policy.cloudResult(remote.isRealSentence, clock())
                 if (!remote.isRealSentence && local.isAvailable) {
                     PerfTrace.event("remote_fallback", trial, "request_id" to id, "reason" to remote.status)
@@ -99,10 +153,9 @@ class TranslationRouter(
                 } else remote
             }
         }
-        if (result.isRealSentence) {
-            history.record(n, result.source == "remote", result.clientMs ?: 0.0,
-                result.serverInferenceMs, result.serverQueueMs, clock())
-        }
+        if (result.source.startsWith("local")) observe(n, result, false, trial, id)
+        PerfTrace.event("auto_combination", trial, "request_id" to id,
+            "combination" to if (result.isRealSentence) combination(remoteM3, result.source == "remote") else "none")
         val done = trace.copy(actual = (clock() - submitted).toDouble(), fallback = fallback)
         done.log(trial, id, result.status)
         show(done)

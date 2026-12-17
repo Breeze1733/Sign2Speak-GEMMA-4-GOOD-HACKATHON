@@ -34,6 +34,11 @@ class Gloss2TextEngine(private val context: Context) {
 
     private val loadMutex = kotlinx.coroutines.sync.Mutex()
 
+    @Volatile var backend = "unloaded"
+        private set
+    @Volatile var generation = 0L
+        private set
+
     val isAvailable: Boolean get() = engine != null
 
     private val modelPath: String
@@ -107,6 +112,8 @@ Examples of semantic inference with our current 50-sign vocabulary:
         )
         Engine(config).also { eng ->
             eng.initialize()
+            this@Gloss2TextEngine.backend = if (gpu) "gpu" else "cpu"
+            generation++
             Log.i(TAG, "Gemma 4 E2B chargé (${if (gpu) "GPU" else "CPU"})")
         }
     } catch (e: Exception) {

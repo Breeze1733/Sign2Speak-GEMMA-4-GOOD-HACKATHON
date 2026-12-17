@@ -33,6 +33,7 @@ data class RecognitionEvent(
     val windowId: Long,
     val resultSerial: Long,
     val status: String,
+    val payloadBytes: Int = 0,
     val clientMs: Double = 0.0,
     val serverQueueMs: Double? = null,
     val serverPreprocessMs: Double? = null,
@@ -83,6 +84,7 @@ class LocalRecognitionController(
         timestampMs: Long,
         ctx: RecognitionContext,
     ): RecognitionFrame {
+        val started = android.os.SystemClock.elapsedRealtimeNanos()
         val rec = recognizer.processFrame(handResult, faceResult, timestampMs)
         if (rec.inferenceCount != lastSerial) {
             lastSerial = rec.inferenceCount
@@ -97,6 +99,7 @@ class LocalRecognitionController(
                     windowId = rec.inferenceCount,
                     resultSerial = rec.inferenceCount,
                     status = "ok",
+                    clientMs = (android.os.SystemClock.elapsedRealtimeNanos() - started) / 1e6,
                 ),
                 ctx,
             )
