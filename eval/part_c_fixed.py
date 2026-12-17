@@ -19,8 +19,8 @@ PKG = "com.sign2speak.app.perf"
 START = "清空并开始新一轮测量"
 
 
-def busy_trial(ip, folder, submit):
-    """Keep six jobs outstanding on this PC only, across one full monitor interval."""
+def busy_trial(ip, folder, submit, workers=6):
+    """Keep background jobs outstanding on this PC only, across one full monitor interval."""
     with socket.socket() as probe:
         probe.bind((str(ip), 0))
     token = (Path(__file__).resolve().parents[1] / ".edge/pairing.txt").read_text(encoding="utf8").strip()
@@ -45,8 +45,8 @@ def busy_trial(ip, folder, submit):
                 conn.close()
         return samples
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        tasks = [pool.submit(worker, i) for i in range(6)]
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        tasks = [pool.submit(worker, i) for i in range(workers)]
         try:
             time.sleep(6)
             submit()
@@ -70,7 +70,15 @@ def main():
                         help="Instead of steady trials, toggle tablet Wi-Fi off/on N times. USB only.")
     parser.add_argument("--restore-seconds", type=int, default=12,
                         help="Seconds after Wi-Fi is enabled before the next submission")
+    parser.add_argument("--replay", action="store_true", help="Use the selected clip for P1/P2/AUTO")
+    parser.add_argument("--clip-seconds", type=float, default=33)
+    parser.add_argument("--comparison", choices=["P0", "P1", "AUTO-v1", "AUTO-v2"],
+                        help="One matched four-phase run using the already installed timing APK")
     args = parser.parse_args()
+    if args.comparison and (not args.load_pc or args.auto_only):
+        parser.error("Comparison requires --load-pc and a single strategy")
+    if args.replay and (args.load_pc or args.wifi_cycles or args.auto_only or args.clip_seconds <= 0):
+        parser.error("Run replay separately")
     if args.load_pc and (args.wifi_cycles or not args.load_pc.is_private):
         parser.error("Queue trials require a separate run with a private PC address")
     if args.reps < 1 or args.wifi_cycles < 0 or args.restore_seconds < 0:
@@ -121,6 +129,48 @@ def main():
         tap(buttons, START)
         if not any(e["event"] == "trial_start" for e in events[start:]):
             raise RuntimeError("Missing trial marker")
+        if args.replay:
+            tap(buttons, "REPLAY")
+            time.sleep(args.clip_seconds)
+            for _ in range(20):
+                try:
+                    positions[0] = controls()
+                    break
+                except RuntimeError:
+                    time.sleep(2)
+            else:
+                raise RuntimeError("Replay did not finish")
+            # A clip can end with hands still present. Flush only pending glosses.
+            time.sleep(2)
+            tap(positions[0], "TRANS")
+            deadline = time.monotonic() + 90
+            while time.monotonic() < deadline:
+                sample = events[start:]
+                pending = sum(e["event"] == "sentence_submitted" for e in sample)
+                if pending == sum(e["event"] == "sentence_returned" for e in sample):
+                    break
+                time.sleep(.25)
+            sample = events[start:]
+            marker = next(e for e in sample if e["event"] == "trial_start")
+            with (folder / ("events.ndjson" if index else "warmup.ndjson")).open("a", encoding="utf8") as f:
+                for e in sample:
+                    if e["trial_id"] == marker["trial_id"] and e["session"] == marker["session"]:
+                        print(json.dumps(dict(e, phase=phase)), file=f)
+            windows = [e for e in sample if e["event"] == "m3_result"]
+            print(mode, index, "windows", len(windows), "sentences", pending, flush=True)
+            if not windows or (mode != "AUTO" and any(
+                    e["source"] != ("remote" if mode == "P2" else "local") for e in windows)):
+                raise RuntimeError("Missing or unexpected classification source")
+            return
+        if args.comparison:
+            conn = HTTPConnection(str(args.load_pc), 8080, timeout=2)
+            try:
+                conn.request("GET", "/healthz")
+                depth = json.loads(conn.getresponse().read())["queue_depth"]
+                with (folder / "depth.ndjson").open("a", encoding="utf8") as out:
+                    print(json.dumps(dict(index=index, phase=phase, depth=depth, ts=time.time())), file=out)
+            finally:
+                conn.close()
         tap(buttons, "FIXED M5")
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
@@ -175,12 +225,17 @@ def main():
                              "-s", "S2S_PERF:I"], stdout=subprocess.PIPE, encoding="utf8", errors="replace")
     threading.Thread(target=collect, daemon=True).start()
     try:
-        for mode in (["AUTO"] if args.wifi_cycles or args.auto_only or args.load_pc else ["AUTO", "P1", "P0"]):
+        modes = ["AUTO"] if args.wifi_cycles or args.auto_only or args.load_pc else ["AUTO", "P1", "P0"]
+        if args.comparison:
+            modes = [args.comparison.split("-")[0]]
+        for mode in (["P1", "P2", "AUTO"] if args.replay else modes):
             folder = args.out / mode.lower()
             folder.mkdir()
             condition = mode + (f"-wifi-{args.restore_seconds}s" if args.wifi_cycles else "-fixed")
+            if args.replay:
+                condition = mode + "-replay"
             if args.load_pc:
-                condition = "AUTO-queue"
+                condition = args.comparison or "AUTO-queue"
             meta = dict(mode=mode.lower(), condition=condition, device=shell("getprop", "ro.product.model"),
                         warmup=1, wifi_cycles=args.wifi_cycles, restore_seconds=args.restore_seconds)
             (folder / "meta.json").write_text(json.dumps(meta), encoding="utf8")
@@ -188,7 +243,13 @@ def main():
             time.sleep(5 if mode == "AUTO" else .6)
             positions[0] = controls()
             trial(folder, mode, 0, "warmup")
-            if args.load_pc:
+            if args.comparison:
+                trial(folder, mode, 1, "idle")
+                busy_trial(args.load_pc, folder, lambda: trial(folder, mode, 2, "light"), workers=2)
+                busy_trial(args.load_pc, folder, lambda: trial(folder, mode, 3, "heavy"), workers=6)
+                time.sleep(7)
+                trial(folder, mode, 4, "drained")
+            elif args.load_pc:
                 trial(folder, mode, 1, "idle")
                 for cycle in range(3):
                     busy_trial(args.load_pc, folder, lambda: trial(folder, mode, cycle*2+2, "busy"))
@@ -206,7 +267,8 @@ def main():
             else:
                 for i in range(1, args.reps + 1):
                     trial(folder, mode, i, "steady")
-        tap(positions[0], "AUTO")
+        if not args.comparison:
+            tap(positions[0], "AUTO")
     finally:
         proc.terminate()
         proc.wait(timeout=10)
