@@ -37,7 +37,8 @@ class RuntimeMonitor {
                         if (json.optBoolean("classifier_loaded")) json.optString("classifier_version") else "",
                         json.optInt("classifier_queue_depth").coerceAtLeast(0),
                         signature("backend", "threads", "litert_lm_version"), ready,
-                        signature("classifier_model_sha256", "classifier_runtime", "classifier_threads"))
+                        signature("classifier_model_sha256", "classifier_runtime", "classifier_threads"),
+                        json.optDouble("queue_estimate_ms", Double.NaN).takeIf { it.isFinite() && it >= 0 })
                 } finally {
                     conn.disconnect()
                 }
@@ -107,6 +108,7 @@ class TranslationRouter(
             return
         }
         val path = if (pc) "cloud" else "local"
+        // Exclude already modelled queue and RTT from stable cloud jitter.
         val first = profile.record(path, k, ms)
         PerfTrace.event("performance_sample", trial, "request_id" to id, "path" to path,
             "kind" to if (!first) "steady" else if (pc) "first_visit" else "cold", "ms" to ms)
@@ -145,13 +147,15 @@ class TranslationRouter(
         val base = history.estimate(n, health)
         val coldLocal = profile.cold("local")
         val firstVisit = profile.cold("cloud")
+        val compute = profile.sample("$k.compute")
         val cost = Estimate(
             l.cost(base.local, coldLocal, base.cloud, profile.sample("local.$localBackend.first").mean),
-            c.cost(base.cloud, firstVisit, base.local, profile.sample("cloud.$pcBackend.first").mean)
+            c.cost(base.cloud, firstVisit, base.local, profile.sample("cloud.$pcBackend.first").mean,
+                if (compute.n >= 3) compute.variance else c.variance)
         )
         PerfTrace.event("m5_estimate", trial, "request_id" to id, "local_samples" to l.n,
             "pc_samples" to c.n, "local_cold" to coldLocal, "first_visit" to firstVisit,
-            "base_local_ms" to base.local, "base_cloud_ms" to base.cloud)
+            "worker_wait_ms" to (health?.queueEstimateMs ?: -1.0), "base_local_ms" to base.local, "base_cloud_ms" to base.cloud)
         val decision = policy.choose(clock(), local.isAvailable, health, cost)
         val trace = DecisionTrace(decision, cost, health)
         trace.log(trial, id)

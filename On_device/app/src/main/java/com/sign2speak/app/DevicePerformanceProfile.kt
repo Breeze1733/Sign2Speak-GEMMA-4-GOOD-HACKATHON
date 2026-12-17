@@ -34,9 +34,9 @@ class Samples {
         updated = System.currentTimeMillis()
     }
 
-    fun cost(base: Double, cold: Boolean, fallback: Double, startup: Double = 0.0): Double {
+    fun cost(base: Double, cold: Boolean, fallback: Double, startup: Double = 0.0, jitterVariance: Double = variance): Double {
         val expected = if (cold) maxOf(if (firstMs > 0) firstMs else startup, base) else base
-        return expected + .5 * sqrt(variance) + fallback * failures / (n + failures + 1)
+        return expected + .5 * sqrt(jitterVariance) + fallback * failures / (n + failures + 1)
     }
 
     fun encode() = listOf(n, mean, variance, updated, firstMs, bytes, dropped, failures, activeMs, intervals, elapsedMs).joinToString(",")

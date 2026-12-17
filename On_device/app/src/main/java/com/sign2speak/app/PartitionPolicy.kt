@@ -5,7 +5,10 @@ enum class Placement { LOCAL, CLOUD, NONE }
 data class Health(val at: Long, val rtt: Double, val depth: Int,
     val classifier: String = "", val classifierDepth: Int = 0,
     val backend: String = "", val m5Ready: Boolean = true,
-    val classifierHash: String = "")
+    val classifierHash: String = "", val queueEstimateMs: Double? = null)
+
+internal fun shouldPrewarm(cold: Boolean, stableMs: Double, idleMs: Long) =
+    cold && stableMs > 0 && stableMs <= 1500 && idleMs >= 8000
 data class Estimate(val local: Double, val cloud: Double)
 data class Decision(val placement: Placement, val reason: String, val switches: Int)
 
@@ -49,7 +52,9 @@ class PerformanceHistory(model: String) {
         val elapsed = (health?.at ?: 0L) - (lastCloudSample ?: 0L)
         val recent = lastCloudSample == null || elapsed <= 15_000L
         val network = maxOf(if (recent) overhead else initialOverhead, health?.rtt ?: 0.0)
-        val wait = maxOf(if (recent) queue else 0.0, (health?.depth ?: 0) * inference[i])
+        // Use the worker's service rate, not this sentence's length, for jobs ahead.
+        val wait = health?.queueEstimateMs?.takeIf { it.isFinite() && it >= 0 }
+            ?: maxOf(if (recent) queue else 0.0, (health?.depth ?: 0) * inference[i])
         return Estimate(local[i], network + wait + inference[i])
     }
 

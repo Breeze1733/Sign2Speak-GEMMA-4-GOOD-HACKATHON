@@ -79,4 +79,21 @@ class PartitionPolicyTest {
         assertEquals(before.cloud * .7 + 360, h.estimate(4, up).cloud, 0.001)
         assertEquals(before.local, h.estimate(7, up).local, 0.001)
     }
+
+    @Test fun prewarmFastColdPathsOnly() {
+        assertEquals(true, shouldPrewarm(true, 680.0, 8000))
+        assertEquals(false, shouldPrewarm(false, 680.0, 9000))
+        assertEquals(false, shouldPrewarm(true, 5200.0, 9000))
+        assertEquals(false, shouldPrewarm(true, 680.0, 7000))
+    }
+
+    @Test fun liveWorkerOverridesStaleQueueAndFallsBackForLegacyServers() {
+        val h = PerformanceHistory("PMA110")
+        h.record(5, true, 5500.0, 450.0, 5000.0)
+        val idle = h.estimate(5, up.copy(queueEstimateMs = 0.0)).cloud
+        val busy = up.copy(depth = 5, queueEstimateMs = 1400.0)
+        assertEquals(idle + 1400.0, h.estimate(5, busy).cloud, .001)
+        assertEquals(true, h.estimate(5, up).cloud > idle)
+        assertEquals(h.estimate(5, up), h.estimate(5, up.copy(queueEstimateMs = Double.NaN)))
+    }
 }

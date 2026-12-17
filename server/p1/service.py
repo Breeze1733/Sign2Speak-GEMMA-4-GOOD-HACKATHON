@@ -85,6 +85,16 @@ translator_error: str | None = None
 jobs: "queue.Queue[tuple[dict, Future]]" = queue.Queue(maxsize=QUEUE_MAX)
 _stop = threading.Event()
 _log_lock = threading.Lock()
+# Only the single inference worker writes these snapshots.
+_active_since = None
+_service_ms = None
+
+
+def queue_estimate_ms(depth, mean, active_ms):
+    if mean is None:
+        return None
+    remaining = max(0.0, mean - active_ms) if active_ms is not None else 0.0
+    return round(depth * mean + remaining, 2)
 
 
 def _jsonl(record: dict) -> None:
@@ -114,6 +124,7 @@ def _load_model() -> None:
 
 
 def _worker() -> None:
+    global _active_since, _service_ms
     log.info("queue worker started (max=%d)", QUEUE_MAX)
     while not _stop.is_set():
         try:
@@ -124,9 +135,15 @@ def _worker() -> None:
         result = GenerationResult("", "model_unavailable", 0.0)
         if translator is not None:
             try:
+                _active_since = time.perf_counter()
                 result = translator.generate(payload["glosses"], payload["style"])
+                if result.status == "generated" and result.inference_ms > 0:
+                    ms = result.inference_ms
+                    _service_ms = ms if _service_ms is None else .7 * _service_ms + .3 * ms
             except Exception as exc:  # noqa: BLE001
                 result = GenerationResult("", f"generation_error: {exc}", 0.0)
+            finally:
+                _active_since = None
         if not future.cancelled():
             future.set_result((result, queue_ms))
         jobs.task_done()
@@ -221,6 +238,9 @@ class TranslateResponse(BaseModel):
 
 @app.get("/healthz")
 def healthz() -> dict:
+    start = _active_since
+    elapsed = (time.perf_counter() - start) * 1000 if start is not None else None
+    depth = jobs.qsize()
     payload = {
         "status": "ok" if translator is not None else "loading",
         "model_loaded": translator is not None,
@@ -230,7 +250,8 @@ def healthz() -> dict:
         "backend": G2T_BACKEND,
         "threads": THREADS,
         "litert_lm_version": LITERT_LM_VERSION,
-        "queue_depth": jobs.qsize(),
+        "queue_depth": depth,
+        "queue_estimate_ms": queue_estimate_ms(depth, _service_ms, elapsed),
         "queue_max": QUEUE_MAX,
     }
     classifier = getattr(app.state, "classifier", None)

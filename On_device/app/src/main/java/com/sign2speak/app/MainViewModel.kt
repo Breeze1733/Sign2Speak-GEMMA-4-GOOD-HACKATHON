@@ -143,7 +143,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         if (pc && (h == null || !h.m5Ready || now - h.at > 15000 || h.depth > 0)) continue
                         if (!pc && !gloss2Text.isAvailable) continue
                         val stats = target.profile.sample(target.key(pc))
-                        if (stats.n >= 3) continue
+                        val prewarm = !pc && stats.n >= 3 && shouldPrewarm(
+                            target.profile.cold("local"), stats.mean, now - lastActivity)
+                        if (stats.n >= 3 && !prewarm) continue
                         val runner = if (pc) RemoteGlossToText(target.config.copy(
                             connectTimeoutMs = 2000, readTimeoutMs = 10000)) else localGlossToText
                         val id = "cal-" + UUID.randomUUID()
@@ -151,7 +153,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         check(result.isRealSentence)
                         val first = target.profile.cold(if (pc) "cloud" else "local")
                         target.observe(5, result, pc, PerfTrial(0L, ""), id)
-                        PerfTrace.event("calibration", PerfTrace.current, "module" to "m5", "pc" to pc, "first" to first,
+                        PerfTrace.event("calibration", PerfTrace.current, "module" to "m5", "pc" to pc, "first" to first, "prewarm" to prewarm,
                             "ms" to (result.clientMs ?: 0.0), "samples" to stats.n)
                     } catch (e: Exception) {
                         if (e is kotlinx.coroutines.CancellationException) throw e
