@@ -13,7 +13,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", required=True, type=ipaddress.IPv4Address)
     parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument("--test-link", type=Path, help="Local experiment profile JSON, disabled by default")
+    parser.add_argument("--test-client", type=ipaddress.IPv4Address)
     args = parser.parse_args()
+    if bool(args.test_link) != bool(args.test_client):
+        parser.error("Supply both --test-link and --test-client")
     if not any(args.host in ipaddress.ip_network(net) for net in
                ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8")):
         parser.error("Use the PC's private LAN address or localhost")
@@ -45,7 +49,12 @@ def main():
     )
     print(f"Local PC: http://{args.host}:{args.port}  Pairing file: {token_file}", flush=True)
     sys.path.insert(0, str(root / "server/p1"))
-    uvicorn.run("service:app", host=str(args.host), port=args.port, proxy_headers=False)
+    target = "service:app"
+    if args.test_link:
+        from service import app
+        from test_link import TestLink
+        target = TestLink(app, str(args.test_client), args.test_link)
+    uvicorn.run(target, host=str(args.host), port=args.port, proxy_headers=False)
 
 
 if __name__ == "__main__":

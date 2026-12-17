@@ -74,7 +74,10 @@ def main():
     parser.add_argument("--clip-seconds", type=float, default=33)
     parser.add_argument("--comparison", choices=["P0", "P1", "AUTO-v1", "AUTO-v2"],
                         help="One matched four-phase run using the already installed timing APK")
+    parser.add_argument("--test-link", type=Path, help="Profile file passed to the PC experiment server")
     args = parser.parse_args()
+    if args.test_link and (args.load_pc or args.wifi_cycles or not args.test_link.is_file()):
+        parser.error("Link experiment requires its own existing PC profile file")
     if args.comparison and (not args.load_pc or args.auto_only):
         parser.error("Comparison requires --load-pc and a single strategy")
     if args.replay and (args.load_pc or args.wifi_cycles or args.auto_only or args.clip_seconds <= 0):
@@ -219,6 +222,11 @@ def main():
                              text=True, capture_output=True, timeout=10)
         if usb.stdout.strip() != args.device or shell("settings", "get", "global", "wifi_on") != "1":
             raise RuntimeError("Requires USB transport and initially enabled Wi-Fi")
+    def profile(phase, **config):
+        temp = args.test_link.with_suffix(".tmp")
+        temp.write_text(json.dumps(dict(phase=phase, **config)), encoding="utf8")
+        temp.replace(args.test_link)
+
     positions = [controls()]
     args.out.mkdir(parents=True, exist_ok=False)
     proc = subprocess.Popen([args.adb, "-s", args.device, "logcat", "-T", "1", "-v", "raw",
@@ -228,7 +236,12 @@ def main():
         modes = ["AUTO"] if args.wifi_cycles or args.auto_only or args.load_pc else ["AUTO", "P1", "P0"]
         if args.comparison:
             modes = [args.comparison.split("-")[0]]
-        for mode in (["P1", "P2", "AUTO"] if args.replay else modes):
+        if args.replay:
+            modes = ["P1", "P2", "AUTO"]
+        if args.test_link:
+            modes = ["P2"] if args.replay else ["AUTO"]
+            profile("warmup")
+        for mode in modes:
             folder = args.out / mode.lower()
             folder.mkdir()
             condition = mode + (f"-wifi-{args.restore_seconds}s" if args.wifi_cycles else "-fixed")
@@ -236,6 +249,8 @@ def main():
                 condition = mode + "-replay"
             if args.load_pc:
                 condition = args.comparison or "AUTO-queue"
+            if args.test_link:
+                condition = mode + "-link"
             meta = dict(mode=mode.lower(), condition=condition, device=shell("getprop", "ro.product.model"),
                         warmup=1, wifi_cycles=args.wifi_cycles, restore_seconds=args.restore_seconds)
             (folder / "meta.json").write_text(json.dumps(meta), encoding="utf8")
@@ -243,7 +258,21 @@ def main():
             time.sleep(5 if mode == "AUTO" else .6)
             positions[0] = controls()
             trial(folder, mode, 0, "warmup")
-            if args.comparison:
+            if args.test_link:
+                schedule = [(f"delay-{ms}", {"delay": ms}) for ms in (50, 100, 200, 500)]
+                schedule += [(f"rate-{rate}", {"mbps": rate}) for rate in (50, 10, 5, 1)]
+                schedule += [(f"loss-{loss}", {"loss": loss/100}) for loss in (1, 3, 5)]
+                if not args.replay:
+                    schedule += [("timeout", {"delay": 1800}), ("restored", {}),
+                                 ("reject", {"reject": True}), ("recovered", {})]
+                i = 0
+                for phase, config in schedule:
+                    profile(phase, **config)
+                    time.sleep(8 if not args.replay else 1)
+                    for _ in range(1 if phase == "reject" else args.reps):
+                        i += 1
+                        trial(folder, mode, i, phase)
+            elif args.comparison:
                 trial(folder, mode, 1, "idle")
                 busy_trial(args.load_pc, folder, lambda: trial(folder, mode, 2, "light"), workers=2)
                 busy_trial(args.load_pc, folder, lambda: trial(folder, mode, 3, "heavy"), workers=6)
@@ -270,6 +299,8 @@ def main():
         if not args.comparison:
             tap(positions[0], "AUTO")
     finally:
+        if args.test_link:
+            profile("complete")
         proc.terminate()
         proc.wait(timeout=10)
 
