@@ -63,6 +63,16 @@ python eval/verify_fixed.py eval/runs/fixed eval/runs/recovery --server .edge/p1
 
 ### 通用分析
 
+已有 P0、P1 基线时，可以只采集 AUTO。下面两组在同一应用会话中按顺序运行，第二组沿用第一组的估计。保持 Wi-Fi 连接，使用本机 Windows PC 的实际局域网地址。
+
+```powershell
+python eval/part_c_fixed.py --device <serial> --out eval/runs/auto-only --auto-only --reps 30
+python eval/part_c_fixed.py --device <serial> --out eval/runs/auto-queue --load-pc 192.168.60.210
+python eval/verify_fixed.py eval/runs/auto-only eval/runs/auto-queue --server .edge/p1.jsonl --out eval/runs/auto-verified
+```
+
+`--load-pc` 仅用于独占实验的本机 8080 服务。先采集一次空闲提交，然后循环三次。每轮由电脑端 6 个并发客户端持续提交固定五词，6 秒后触发手机 AUTO 提交。停止追加负载并等待在途请求完成，再等 7 秒采集恢复样本。负载请求单独写入 load.ndjson，不计入手机试次。以手机日志中的 queue_depth 和切换原因验证是否确实触发了负载感知选择。
+
 ```powershell
 uv run python eval/stats.py eval/runs
 ```

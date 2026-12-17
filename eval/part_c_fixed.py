@@ -1,5 +1,10 @@
 """Collect fixed-five M5 trials on a dedicated USB tablet with the timing app foreground."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPConnection
+from ipaddress import IPv4Address
+import socket
+import uuid
 import json
 import re
 import subprocess
@@ -14,17 +19,60 @@ PKG = "com.sign2speak.app.perf"
 START = "清空并开始新一轮测量"
 
 
+def busy_trial(ip, folder, submit):
+    """Keep six jobs outstanding on this PC only, across one full monitor interval."""
+    with socket.socket() as probe:
+        probe.bind((str(ip), 0))
+    token = (Path(__file__).resolve().parents[1] / ".edge/pairing.txt").read_text(encoding="utf8").strip()
+    session = "load-" + uuid.uuid4().hex
+    stop = threading.Event()
+    deadline = time.monotonic() + 10
+
+    def worker(i):
+        samples = []
+        while not stop.is_set() and time.monotonic() < deadline:
+            rid = f"{i}-{len(samples)}"
+            payload = dict(session_id=session, request_id=rid, glosses=["hungry", "water", "sleep", "food", "thankyou"])
+            conn = HTTPConnection(str(ip), 8080, timeout=12)
+            try:
+                conn.request("POST", "/translate", json.dumps(payload),
+                             {"Content-Type": "application/json", "Authorization": "Bearer " + token})
+                resp = conn.getresponse()
+                if resp.status != 200:
+                    raise RuntimeError(f"Load request failed with HTTP {resp.status}")
+                samples.append(json.loads(resp.read()))
+            finally:
+                conn.close()
+        return samples
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        tasks = [pool.submit(worker, i) for i in range(6)]
+        try:
+            time.sleep(6)
+            submit()
+        finally:
+            stop.set()
+            with (folder / "load.ndjson").open("a", encoding="utf8") as log:
+                for task in tasks:
+                    for sample in task.result():
+                        print(json.dumps(sample), file=log)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", required=True)
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--reps", type=int, default=30)
+    parser.add_argument("--auto-only", action="store_true", help="Reuse existing static baselines and collect only AUTO")
+    parser.add_argument("--load-pc", type=IPv4Address, help="Run three AUTO queue cycles on this PC's LAN IP")
     parser.add_argument("--wifi-cycles", type=int, default=0,
                         help="Instead of steady trials, toggle tablet Wi-Fi off/on N times. USB only.")
     parser.add_argument("--restore-seconds", type=int, default=12,
                         help="Seconds after Wi-Fi is enabled before the next submission")
     args = parser.parse_args()
+    if args.load_pc and (args.wifi_cycles or not args.load_pc.is_private):
+        parser.error("Queue trials require a separate run with a private PC address")
     if args.reps < 1 or args.wifi_cycles < 0 or args.restore_seconds < 0:
         parser.error("Invalid repetition count")
 
@@ -127,10 +175,12 @@ def main():
                              "-s", "S2S_PERF:I"], stdout=subprocess.PIPE, encoding="utf8", errors="replace")
     threading.Thread(target=collect, daemon=True).start()
     try:
-        for mode in (["AUTO"] if args.wifi_cycles else ["AUTO", "P1", "P0"]):
+        for mode in (["AUTO"] if args.wifi_cycles or args.auto_only or args.load_pc else ["AUTO", "P1", "P0"]):
             folder = args.out / mode.lower()
             folder.mkdir()
             condition = mode + (f"-wifi-{args.restore_seconds}s" if args.wifi_cycles else "-fixed")
+            if args.load_pc:
+                condition = "AUTO-queue"
             meta = dict(mode=mode.lower(), condition=condition, device=shell("getprop", "ro.product.model"),
                         warmup=1, wifi_cycles=args.wifi_cycles, restore_seconds=args.restore_seconds)
             (folder / "meta.json").write_text(json.dumps(meta), encoding="utf8")
@@ -138,7 +188,13 @@ def main():
             time.sleep(5 if mode == "AUTO" else .6)
             positions[0] = controls()
             trial(folder, mode, 0, "warmup")
-            if args.wifi_cycles:
+            if args.load_pc:
+                trial(folder, mode, 1, "idle")
+                for cycle in range(3):
+                    busy_trial(args.load_pc, folder, lambda: trial(folder, mode, cycle*2+2, "busy"))
+                    time.sleep(7)
+                    trial(folder, mode, cycle*2+3, "drained")
+            elif args.wifi_cycles:
                 trial(folder, mode, 1, "online")
                 for cycle in range(args.wifi_cycles):
                     try:
