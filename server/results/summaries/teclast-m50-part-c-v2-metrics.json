@@ -1,0 +1,38 @@
+{
+  "AUTO-fixed": {
+    "n": 30,
+    "p50": 635.5045765,
+    "p95": 903.125807,
+    "mean": 626.3511111,
+    "total": 18790.533333,
+    "remote": 30,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": 116.19747474926145,
+    "payload_bytes": 14156
+  },
+  "AUTO-queue": {
+    "n": 7,
+    "p50": 597.249308,
+    "p95": 1800.923614,
+    "mean": 1078.304763,
+    "total": 7548.133341,
+    "remote": 7,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": 957.343379785321,
+    "payload_bytes": 3321
+  },
+  "AUTO-wifi-12s": {
+    "n": 7,
+    "p50": 943.417807,
+    "p95": 27696.805672,
+    "mean": 11396.188327,
+    "total": 79773.318289,
+    "remote": 4,
+    "fallback": 0,
+    "switches": 6,
+    "prediction_mae": 329.6217267991431,
+    "payload_bytes": 1892
+  }
+}

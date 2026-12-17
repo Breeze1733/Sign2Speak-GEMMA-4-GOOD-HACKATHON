@@ -119,3 +119,13 @@ uv run python eval/join_server.py `
    `server/docs/P2_PROTOCOL.md`）。
 5. **P2 无手窗口不上传**：这是为降低空转流量做的刻意偏差；服务端用 `episode_id` 变化清投票历史。
 6. `run_trials.py` 仍不能自动切换 P0/P1/P2；模式需在 App 里先选好。
+## Part C 2.0 回放与同条件对照
+
+计时版先静音、选择同一个本地片段并等待 REPLAY。确认校准结束。回放会按 P1、P2、AUTO 顺序采集，片尾尝试手动提交剩余词元。保留未生成、手动提交和多次提交的轮次。
+
+```powershell
+python eval/part_c_fixed.py --device $serial --out $clips --replay --reps 5
+python eval/verify_replay.py $clips --m3 .edge/p2.jsonl --m5 .edge/p1.jsonl --out replays.csv
+```
+
+OPPO 空闲后，每个条件用单独输出目录执行 `python eval/part_c_fixed.py --device $serial --out $out --load-pc $pc --comparison $strategy`。策略依次取 P0、P1、AUTO-v1、AUTO-v2，下一轮将首项移到末尾，四轮轮换起始策略。标签仅指定当前已安装版本，须先核对 APK 哈希，旧版和新版分别运行对应计时包。每次预热后按空闲、2 客户端、6 客户端、恢复顺序提交相同五词。depth.ndjson 记录提交前的电脑实测队列。分别保存负载日志、应用决策与匹配结果，按相同轮次和成功集合比较累计等待。
