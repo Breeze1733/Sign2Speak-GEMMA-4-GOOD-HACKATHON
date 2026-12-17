@@ -128,4 +128,18 @@ python eval/part_c_fixed.py --device $serial --out $clips --replay --reps 5
 python eval/verify_replay.py $clips --m3 .edge/p2.jsonl --m5 .edge/p1.jsonl --out replays.csv
 ```
 
-OPPO 空闲后，每个条件用单独输出目录执行 `python eval/part_c_fixed.py --device $serial --out $out --load-pc $pc --comparison $strategy`。策略依次取 P0、P1、AUTO-v1、AUTO-v2，下一轮将首项移到末尾，四轮轮换起始策略。标签仅指定当前已安装版本，须先核对 APK 哈希，旧版和新版分别运行对应计时包。每次预热后按空闲、2 客户端、6 客户端、恢复顺序提交相同五词。depth.ndjson 记录提交前的电脑实测队列。分别保存负载日志、应用决策与匹配结果，按相同轮次和成功集合比较累计等待。
+每个条件用单独输出目录执行 `python eval/part_c_fixed.py --device $serial --out $out --load-pc $pc --comparison $strategy`。目录名采用两位序号加策略名，例如 `01-AUTO-v1`。标签仅指定当前已安装版本，须先核对 APK 哈希。每次预热后按空闲、2 客户端、6 客户端、恢复顺序提交相同五词。OPPO 使用以下顺序，让每种策略在每个位置出现一次。
+
+| 轮次 | 第一组 | 第二组 | 第三组 | 第四组 |
+|---|---|---|---|---|
+| 1 | AUTO-v1 | P0 | P1 | AUTO-v2 |
+| 2 | AUTO-v2 | P1 | P0 | AUTO-v1 |
+| 3 | P0 | AUTO-v1 | AUTO-v2 | P1 |
+| 4 | P1 | AUTO-v2 | AUTO-v1 | P0 |
+
+在仓库根目录设置实验目录 `$r` 后核验。若存在 depth.ndjson，核验器要求预热和四个阶段齐全且顺序相同。pc_depth 是电脑在点击前的瞬时读数，queue_depth 是 AUTO 用于决策的探测值。切换次数只统计同组四个正式样本之间的变化。
+
+```powershell
+$roots = Get-ChildItem $r -Directory | Where-Object Name -Match '^[0-9]{2}-' | Sort-Object Name | ForEach-Object FullName
+python -B eval/verify_fixed.py @roots --server .edge/p1.jsonl --out "$r/verified"
+```

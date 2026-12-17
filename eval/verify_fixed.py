@@ -91,7 +91,17 @@ def main():
     rows, matched = [], []
     for root in args.roots:
         for path in sorted(root.glob("*/meta.json")):
-            for row, key in verify(path.parent, index):
+            depth_file = path.with_name("depth.ndjson")
+            depths = list(records(depth_file)) if depth_file.exists() else []
+            verified = list(verify(path.parent, index))
+            if depth_file.exists():
+                phases = ["warmup", "idle", "light", "heavy", "drained"]
+                if ([d["phase"] for d in depths] != phases or
+                        [row["phase"] for row, _ in verified] != phases):
+                    raise ValueError(f"Missing or reordered comparison phases in {path}")
+            for i, (row, key) in enumerate(verified):
+                if depths:
+                    row.update(run=root.name, pc_depth=depths[i]["depth"])
                 rows.append(row)
                 if key:
                     matched.append(index[key][0])
@@ -99,7 +109,8 @@ def main():
         parser.error("No runs found")
     args.out.mkdir(exist_ok=True, parents=True)
     with (args.out / "trials.csv").open("w", encoding="utf8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
+        fields = dict.fromkeys(k for row in rows for k in row)
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     with (args.out / "pc.jsonl").open("w", encoding="utf8") as f:
@@ -116,7 +127,8 @@ def main():
                              mean=statistics.mean(ms), total=sum(ms),
                              remote=sum(r["source"] == "remote" for r in group),
                              fallback=sum(bool(r["fallback"]) for r in group),
-                             switches=sum(a["placement"] != b["placement"] for a,b in zip(group,group[1:])),
+                             switches=sum(a["placement"] != b["placement"] for a,b in zip(group,group[1:])
+                                          if a.get("run") == b.get("run")),
                              prediction_mae=statistics.mean(errors) if errors else None,
                              payload_bytes=sum(r["payload_bytes"] for r in group))
     result = json.dumps(summary, indent=2)
