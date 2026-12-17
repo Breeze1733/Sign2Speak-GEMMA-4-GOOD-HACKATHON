@@ -2,7 +2,10 @@ package com.sign2speak.app
 
 enum class Placement { LOCAL, CLOUD, NONE }
 
-data class Health(val at: Long, val rtt: Double, val depth: Int)
+data class Health(val at: Long, val rtt: Double, val depth: Int,
+    val classifier: String = "", val classifierDepth: Int = 0,
+    val backend: String = "", val m5Ready: Boolean = true,
+    val classifierHash: String = "")
 data class Estimate(val local: Double, val cloud: Double)
 data class Decision(val placement: Placement, val reason: String, val switches: Int)
 
@@ -27,10 +30,17 @@ class PerformanceHistory(model: String) {
     private var queue = 0.0
     private var lastCloudSample: Long? = null
 
-    private fun bucket(n: Int) = when {
+    fun bucket(n: Int) = when {
         n <= 3 -> 0
         n <= 6 -> 1
         else -> 2
+    }
+
+    fun restore(n: Int, localMs: Double, inferenceMs: Double, overheadMs: Double) {
+        val i = bucket(n)
+        if (localMs > 0) local[i] = localMs
+        if (inferenceMs > 0) inference[i] = inferenceMs
+        if (overheadMs > 0) overhead = overheadMs
     }
 
     fun estimate(n: Int, health: Health?): Estimate {
@@ -78,7 +88,7 @@ class PartitionPolicy {
     fun choose(now: Long, ready: Boolean, health: Health?, cost: Estimate): Decision {
         val unavailable = when {
             now < retryAt -> "Cloud cooldown"
-            health == null -> "Cloud offline"
+            health == null || !health.m5Ready -> "Cloud offline"
             now - health.at !in 0L..15_000L -> "Health expired"
             else -> null
         }
