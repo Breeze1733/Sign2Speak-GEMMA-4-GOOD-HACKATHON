@@ -30,11 +30,14 @@ class RuntimeMonitor {
                     val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
                     val ready = json.optBoolean("model_loaded") && json.optString("status") == "ok" &&
                         json.optString("model_version") == config.modelVersion
+                    // Exclude transient server IDs, availability and load from profile keys.
+                    fun signature(vararg fields: String) = fields.joinToString("/") { json.optString(it) }
                     val end = SystemClock.elapsedRealtime()
                     Health(end, (end - start).toDouble(), json.optInt("queue_depth").coerceAtLeast(0),
                         if (json.optBoolean("classifier_loaded")) json.optString("classifier_version") else "",
-                        json.optInt("classifier_queue_depth"), json.optString("backend"), ready,
-                        json.optString("classifier_model_sha256"))
+                        json.optInt("classifier_queue_depth").coerceAtLeast(0),
+                        signature("backend", "threads", "litert_lm_version"), ready,
+                        signature("classifier_model_sha256", "classifier_runtime", "classifier_threads"))
                 } finally {
                     conn.disconnect()
                 }
@@ -77,11 +80,19 @@ class TranslationRouter(
 ) {
     val monitor = RuntimeMonitor()
     var profile = DevicePerformanceProfile()
-    @Volatile var pcBackend = ""
+    private var pcBackend = ""
+    fun bindPC(health: Health) {
+        if (pcBackend != health.backend) {
+            pcBackend = health.backend
+            profile.reset("cloud")
+            history = PerformanceHistory(device)
+        }
+    }
     @Volatile var localBackend = ""
     private var generation = -1L
     fun bindBackend(backend: String, revision: Long) {
-        if (generation != revision) profile.reset("local")
+        if (generation != revision || backend != localBackend) profile.reset("local")
+        if (backend != localBackend) history = PerformanceHistory(device)
         generation = revision
         localBackend = backend
     }
@@ -99,7 +110,12 @@ class TranslationRouter(
         val first = profile.record(path, k, ms)
         PerfTrace.event("performance_sample", trial, "request_id" to id, "path" to path,
             "kind" to if (!first) "steady" else if (pc) "first_visit" else "cold", "ms" to ms)
-        if (first) return
+        if (first) {
+            val startup = k.substringBeforeLast('.') + ".first"
+            profile.sample(startup).add(ms)
+            profile.persist(startup)
+            return
+        }
         history.record(n, pc, ms, result.serverInferenceMs, result.serverQueueMs, clock())
         if (pc && result.serverInferenceMs != null && result.serverQueueMs != null) {
             val compute = result.serverInferenceMs
@@ -110,7 +126,8 @@ class TranslationRouter(
             profile.persist("$k.network")
         }
     }
-    private val history = PerformanceHistory(model)
+    private val device = model
+    private var history = PerformanceHistory(model)
     private val policy = PartitionPolicy()
 
     suspend fun route(
@@ -120,19 +137,21 @@ class TranslationRouter(
         health: Health? = monitor.latest,
         remoteM3: Boolean = false,
     ): TranslationResult {
-        if (health != null && pcBackend != health.backend) {
-            pcBackend = health.backend
-            profile.reset("cloud")
-        }
+        if (health != null) bindPC(health)
         val l = profile.sample(key(false, n))
         val k = key(true, n)
         val c = profile.sample(k)
         history.restore(n, l.mean, profile.sample("$k.compute").mean, profile.sample("$k.network").mean)
         val base = history.estimate(n, health)
-        val cost = Estimate(l.cost(base.local, profile.cold("local"), base.cloud),
-            c.cost(base.cloud, profile.cold("cloud"), base.local))
+        val coldLocal = profile.cold("local")
+        val firstVisit = profile.cold("cloud")
+        val cost = Estimate(
+            l.cost(base.local, coldLocal, base.cloud, profile.sample("local.$localBackend.first").mean),
+            c.cost(base.cloud, firstVisit, base.local, profile.sample("cloud.$pcBackend.first").mean)
+        )
         PerfTrace.event("m5_estimate", trial, "request_id" to id, "local_samples" to l.n,
-            "pc_samples" to c.n, "base_local_ms" to base.local, "base_cloud_ms" to base.cloud)
+            "pc_samples" to c.n, "local_cold" to coldLocal, "first_visit" to firstVisit,
+            "base_local_ms" to base.local, "base_cloud_ms" to base.cloud)
         val decision = policy.choose(clock(), local.isAvailable, health, cost)
         val trace = DecisionTrace(decision, cost, health)
         trace.log(trial, id)

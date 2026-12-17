@@ -13,7 +13,16 @@ class Samples {
     var dropped = 0
     var failures = 0
     var activeMs = 0.0
-    val rate get() = if (activeMs > 0) 1000 * n / activeMs else 0.0
+    var intervals = 0L
+    var elapsedMs = 0L
+    val rate get() = if (elapsedMs > 0) 1000.0 * intervals / elapsedMs else 0.0
+    val dropRatio get() = dropped.toDouble() / (dropped + n).coerceAtLeast(1)
+
+    fun completion(interval: Long) {
+        if (interval <= 0) return
+        elapsedMs += interval
+        intervals++
+    }
 
     fun add(ms: Double) {
         if (!ms.isFinite() || ms <= 0) return
@@ -25,12 +34,12 @@ class Samples {
         updated = System.currentTimeMillis()
     }
 
-    fun cost(base: Double, cold: Boolean, fallback: Double): Double {
-        val expected = if (cold) maxOf(firstMs, base) else base
+    fun cost(base: Double, cold: Boolean, fallback: Double, startup: Double = 0.0): Double {
+        val expected = if (cold) maxOf(if (firstMs > 0) firstMs else startup, base) else base
         return expected + .5 * sqrt(variance) + fallback * failures / (n + failures + 1)
     }
 
-    fun encode() = listOf(n, mean, variance, updated, firstMs, bytes, dropped, failures, activeMs).joinToString(",")
+    fun encode() = listOf(n, mean, variance, updated, firstMs, bytes, dropped, failures, activeMs, intervals, elapsedMs).joinToString(",")
     companion object {
         fun decode(value: String?) = runCatching {
             val v = requireNotNull(value).split(",")
@@ -44,6 +53,9 @@ class Samples {
                 dropped = v[6].toInt()
                 failures = v[7].toInt()
                 activeMs = v[8].toDouble()
+                intervals = v.getOrNull(9)?.toLong() ?: 0
+                elapsedMs = v.getOrNull(10)?.toLong() ?: 0
+                require(intervals >= 0 && elapsedMs >= 0 && failures >= 0 && bytes >= 0 && dropped >= 0)
                 require(n >= 0 && variance.isFinite() && variance >= 0 && mean.isFinite() && firstMs.isFinite())
             }
         }.getOrDefault(Samples())
@@ -61,6 +73,7 @@ class DevicePerformanceProfile(
     @Synchronized fun cold(path: String) = path !in warmed
     @Synchronized fun reset(path: String) { warmed.remove(path) }
     @Synchronized fun record(path: String, key: String, ms: Double): Boolean {
+        if (!ms.isFinite() || ms <= 0) return false
         val first = warmed.add(path)
         val stats = sample(key)
         if (first) {
@@ -107,3 +120,12 @@ class ClassificationPolicy {
         return "faster"
     }
 }
+
+// A controller can be replaced while its IO callback is already queued.
+internal fun acceptsWindow(generation: Long, active: Long, epoch: Long, current: Long?,
+                          window: Long, cutoff: Long, handLost: Boolean) =
+    generation == active && epoch == current && (handLost || window > cutoff)
+
+// End-to-end measurements already include transport. Replace only the stale floor.
+internal fun classificationCost(observed: Double, service: Double, rtt: Double, depth: Int) =
+    maxOf(observed, rtt + service) + depth * service

@@ -97,7 +97,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var boundary = true
     private var manualCutoff = -1L
     @Volatile private var lastActivity = SystemClock.elapsedRealtime()
-    @Volatile private lateinit var m3: AutoRecognition
+    @Volatile private var m3: AutoRecognition
     private var polling: kotlinx.coroutines.Job? = null
     private var foreground = false
     private var modelJob: kotlinx.coroutines.Job? = null
@@ -131,10 +131,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val h = target.monitor.latest
                 target.bindBackend(gloss2Text.backend, gloss2Text.generation)
-                if (h != null && h.backend != target.pcBackend) {
-                    target.pcBackend = h.backend
-                    target.profile.reset("cloud")
-                }
+                if (h != null) target.bindPC(h)
                 for (part in listOf("m3-local", "m3-pc", "m5-pc", "m5-local")) {
                     if (now < (failed[part] ?: 0L)) continue
                     val pc = part.endsWith("pc")
@@ -171,7 +168,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setForeground(active: Boolean) {
         foreground = active
         polling?.cancel()
-        calibration?.cancel()
+        val previousCalibration = calibration
+        previousCalibration?.cancel()
         watcher?.let { network.unregisterNetworkCallback(it) }
         watcher = null
         val current = router
@@ -183,6 +181,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 override fun onLost(network: Network) = current.monitor.refresh()
             }.also { network.registerDefaultNetworkCallback(it) }
             calibration = viewModelScope.launch(Dispatchers.IO) {
+                previousCalibration?.join()
                 try { calibrate(current, recognition) }
                 finally { recognition.closeProbe() }
             }
@@ -386,8 +385,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 sessionId = "$appSessionId-$generation",
                 deliver = { event, ctx ->
                     pipelineScope.launch {
-                        if (generation == controllerGeneration && controller?.currentEpoch() == ctx.recognitionEpoch &&
-                            (event.windowId > manualCutoff || event.status == "no_hand")) handleRecognition(event, ctx)
+                        if (acceptsWindow(generation, controllerGeneration, ctx.recognitionEpoch,
+                                controller?.currentEpoch(), event.windowId, manualCutoff, event.status == "no_hand")) {
+                            handleRecognition(event, ctx)
+                        }
                     }
                 },
                 onStatus = { status ->
@@ -569,7 +570,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (_state.value.pipelineMode == "auto" && event.inferred && event.hasHand && event.windowId > 0) {
             m3.window(router.monitor.latest, event.source == "remote", event.clientMs,
-                event.payloadBytes, service = event.serverTotalMs)
+                event.payloadBytes, service = event.serverTotalMs, wait = event.serverQueueMs ?: 0.0)
         }
         if (!event.inferred) {
             _state.update { it.copy(lastM3Status = event.status) }
