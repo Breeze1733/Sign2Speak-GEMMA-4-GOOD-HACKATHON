@@ -74,6 +74,8 @@ M5 代价取预计耗时加 0.5 倍标准差，再加失败概率乘另一端预
 
 ## 验证与实验
 
+[OPPO 四策略同条件对照](../server/results/oppo-find-x9-ultra-part-c-v2.md)覆盖四轮负载变化。新版 AUTO 的预测 MAE 下降 34.1%，累计等待比 P0 多 3.30%。M50 的组句卸载优势不能直接套用到这台手机。
+
 仅 CPU 的 JVM 验证在 On_device 下执行 `.\gradlew.bat --offline :app:testDebugUnitTest -Psign2speakTiming=true`。模拟时钟、健康快照和组句结果，不绑定设备或服务器。
 
 下表为实验设计。已完成 MatePad Pro 固定五词对照及 Wi-Fi 断开与恢复实验。每个稳定条件预热后目标 30 次，单独记录预热和所有失败，固定视频、词元、风格和提交方式。连续场景内保留学习状态。见 [采集工具](../eval/README.md)。

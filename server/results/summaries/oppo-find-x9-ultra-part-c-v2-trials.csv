@@ -1,0 +1,81 @@
+condition,mode,warmup,phase,trial,request_id,submitted_wall_ms,source,status,placement,reason,switches,fallback,local_ms,cloud_ms,rtt_ms,queue_depth,prediction_error_ms,m5_ms,client_ms,server_inference_ms,server_queue_ms,payload_bytes,text,run,pc_depth
+AUTO-v1,auto,1,warmup,2,2,1797523428196,remote,generated,CLOUD,Cloud faster,1,False,1032.384,631.88,25,0,938.12,1573.463697,1570,1361.85,0.09,471,"I am hungry. Could I have some food and water, please? Thank you.",01-AUTO-v1,0
+AUTO-v1,auto,0,idle,3,3,1797523431640,remote,generated,CLOUD,Keep cloud,1,False,1032.384,913.316,25,0,362.31600000000003,553.165104,551,498.34,0.09,469,"I am hungry. Could I have some food and water, please? Thank you.",01-AUTO-v1,0
+AUTO-v1,auto,0,light,4,4,1797523439610,local,generated,LOCAL,Local faster,2,False,1032.384,1517.0333999999998,41,1,355.384,678.268125,677,,,0,"I am hungry. Can I have some food and water, thank you.",01-AUTO-v1,1
+AUTO-v1,auto,0,heavy,5,5,1797523448171,local,generated,LOCAL,Prefer local,2,False,925.7688,4341.388599999999,55,5,246.76880000000006,680.346875,679,,,0,"I am hungry. Can I have some food and water, thank you.",01-AUTO-v1,5
+AUTO-v1,auto,0,drained,6,6,1797523458905,local,generated,LOCAL,Prefer local,2,False,851.73816,779.0980999999999,12,0,189.73816,664.528228,662,,,0,"I am hungry. Can I have some food and water, thank you.",01-AUTO-v1,0
+P0,p0,1,warmup,7,7,1797523467229,local,generated,,,,,,,,,,663.057656,660,,,0,"I am hungry. Can I have some food and water, thank you.",02-P0,0
+P0,p0,0,idle,8,8,1797523471730,local,generated,,,,,,,,,,670.760521,670,,,0,"I am hungry. Can I have some food and water, thank you.",02-P0,0
+P0,p0,0,light,9,9,1797523479864,local,generated,,,,,,,,,,664.282291,663,,,0,"I am hungry. Can I have some food and water, thank you.",02-P0,1
+P0,p0,0,heavy,10,10,1797523488362,local,generated,,,,,,,,,,671.374583,670,,,0,"I am hungry. Can I have some food and water, thank you.",02-P0,5
+P0,p0,0,drained,11,11,1797523499326,local,generated,,,,,,,,,,668.784062,668,,,0,"I am hungry. Can I have some food and water, thank you.",02-P0,0
+P1,p1,1,warmup,12,12,1797523509066,remote,generated,,,,,,,,,,894.304948,892,729.89,0.13,473,"I am hungry. Could I have some food and water, please? Thank you.",03-P1,0
+P1,p1,0,idle,13,13,1797523513975,remote,generated,,,,,,,,,,802.526354,801,643.23,0.11,473,"I am hungry. Could I have some food and water, please? Thank you.",03-P1,0
+P1,p1,0,light,14,14,1797523522350,remote,generated,,,,,,,,,,912.917187,909,326.22,533.9,474,"I am hungry. Could I have some food and water, please? Thank you.",03-P1,1
+P1,p1,0,heavy,15,15,1797523531092,remote,generated,,,,,,,,,,1809.772447,1809,283.36,1441.69,477,"I am hungry. Could I have some food and water, please? Thank you.",03-P1,5
+P1,p1,0,drained,16,16,1797523542919,remote,generated,,,,,,,,,,821.667448,820,622.92,0.08,473,"I am hungry. Could I have some food and water, please? Thank you.",03-P1,0
+AUTO-v2,auto,1,warmup,2,2,1797523631495,remote,generated,CLOUD,Cloud faster,1,False,685.5953845612135,341.0982077903665,39,0,380.9017922096335,727.208958,722,608.87,0.04,469,"I am hungry. Could I have some food and water, please? Thank you.",04-AUTO-v2,0
+AUTO-v2,auto,0,idle,3,3,1797523636020,remote,generated,CLOUD,Keep cloud,1,False,685.5953845612135,583.749987547272,26,0,14.250012452728015,601.602187,598,453.8,0.04,468,"I am hungry. Could I have some food and water, please? Thank you.",04-AUTO-v2,0
+AUTO-v2,auto,0,light,4,4,1797523644126,local,generated,LOCAL,Local faster,2,False,685.5953845612135,990.7418800591049,18,1,23.59538456121345,663.948177,662,,,0,"I am hungry. Can I have some food and water, thank you.",04-AUTO-v2,1
+AUTO-v2,auto,0,heavy,5,5,1797523652730,local,generated,LOCAL,Prefer local,2,False,682.7810641519047,2468.927729059105,32,5,23.78106415190473,660.6525,659,,,0,"I am hungry. Can I have some food and water, thank you.",04-AUTO-v2,5
+AUTO-v2,auto,0,drained,6,6,1797523663452,remote,generated,CLOUD,Cloud faster,3,False,678.0886955444128,518.0044390591048,65,0,220.9955609408952,743.101979,739,634.27,0.04,469,"I am hungry. Could I have some food and water, please? Thank you.",04-AUTO-v2,0
+AUTO-v2,auto,1,warmup,7,7,1797523676342,remote,generated,CLOUD,Keep cloud,3,False,678.0886955444128,667.9293196857624,109,0,95.92931968576238,576.098802,572,545.25,0.04,469,"I am hungry. Could I have some food and water, please? Thank you.",05-AUTO-v2,0
+AUTO-v2,auto,0,idle,8,8,1797523680689,remote,generated,CLOUD,Keep cloud,3,False,678.0886955444128,648.870184666208,26,0,50.87018466620805,600.967865,598,551.05,0.05,470,"I am hungry. Could I have some food and water, please? Thank you.",05-AUTO-v2,0
+AUTO-v2,auto,0,light,9,9,1797523688809,local,generated,LOCAL,Local faster,4,False,678.0886955444128,1181.1333367905263,119,1,18.088695544412758,662.791198,660,,,0,"I am hungry. Can I have some food and water, thank you.",05-AUTO-v2,1
+AUTO-v2,auto,0,heavy,10,10,1797523697297,local,generated,LOCAL,Prefer local,4,False,674.1883016004282,3159.6874475665263,70,5,9.18830160042819,666.405,665,,,0,"I am hungry. Can I have some food and water, thank you.",05-AUTO-v2,5
+AUTO-v2,auto,0,drained,11,11,1797523707958,local,generated,LOCAL,Prefer local,4,False,672.2855583292885,625.2448090965263,70,0,20.285558329288506,653.487448,652,,,0,"I am hungry. Can I have some food and water, thank you.",05-AUTO-v2,0
+P1,p1,1,warmup,12,12,1797523716354,remote,generated,,,,,,,,,,656.374739,654,544.12,0.04,473,"I am hungry. Could I have some food and water, please? Thank you.",06-P1,0
+P1,p1,0,idle,13,13,1797523720836,remote,generated,,,,,,,,,,803.467135,802,621.64,0.04,473,"I am hungry. Could I have some food and water, please? Thank you.",06-P1,0
+P1,p1,0,light,14,14,1797523729105,remote,generated,,,,,,,,,,806.286614,804,262.93,480.02,475,"I am hungry. Could I have some food and water, please? Thank you.",06-P1,1
+P1,p1,0,heavy,15,15,1797523737830,remote,generated,,,,,,,,,,1802.687708,1801,268.56,1427.27,477,"I am hungry. Could I have some food and water, please? Thank you.",06-P1,5
+P1,p1,0,drained,16,16,1797523749586,remote,generated,,,,,,,,,,597.972657,597,491.02,0.05,473,"I am hungry. Could I have some food and water, please? Thank you.",06-P1,0
+P0,p0,1,warmup,17,17,1797523757914,local,generated,,,,,,,,,,660.663645,659,,,0,"I am hungry. Can I have some food and water, thank you.",07-P0,0
+P0,p0,0,idle,18,18,1797523762425,local,generated,,,,,,,,,,657.787188,657,,,0,"I am hungry. Can I have some food and water, thank you.",07-P0,0
+P0,p0,0,light,19,19,1797523770621,local,generated,,,,,,,,,,663.82927,663,,,0,"I am hungry. Can I have some food and water, thank you.",07-P0,1
+P0,p0,0,heavy,20,20,1797523779111,local,generated,,,,,,,,,,660.158854,659,,,0,"I am hungry. Can I have some food and water, thank you.",07-P0,5
+P0,p0,0,drained,21,21,1797523789777,local,generated,,,,,,,,,,662.452135,662,,,0,"I am hungry. Can I have some food and water, thank you.",07-P0,0
+AUTO-v1,auto,1,warmup,2,2,1797524367676,remote,generated,CLOUD,Cloud faster,1,False,1046.484,631.88,66,0,73.12,709.724635,705,591.48,0.04,469,"I am hungry. Could I have some food and water, please? Thank you.",08-AUTO-v1,0
+AUTO-v1,auto,0,idle,3,3,1797524372196,remote,generated,CLOUD,Keep cloud,1,False,1046.484,653.8159999999999,15,0,130.18400000000008,785.53625,784,663.13,0.05,469,"I am hungry. Could I have some food and water, please? Thank you.",08-AUTO-v1,0
+AUTO-v1,auto,0,light,4,4,1797524380926,local,generated,LOCAL,Local faster,2,False,1046.484,1292.9652,26,1,382.4839999999999,665.424739,664,,,0,"I am hungry. Can I have some food and water, thank you.",08-AUTO-v1,1
+AUTO-v1,auto,0,heavy,5,5,1797524389467,local,generated,LOCAL,Prefer local,2,False,931.7388,3693.4348,63,5,276.73879999999997,660.497395,655,,,0,"I am hungry. Can I have some food and water, thank you.",08-AUTO-v1,5
+AUTO-v1,auto,0,drained,6,6,1797524400102,remote,generated,CLOUD,Cloud faster,3,False,848.7171599999999,666.7574,62,0,85.75739999999996,583.134479,581,526.11,0.03,469,"I am hungry. Could I have some food and water, please? Thank you.",08-AUTO-v1,0
+P0,p0,1,warmup,7,7,1797524408422,local,generated,,,,,,,,,,658.057135,657,,,0,"I am hungry. Can I have some food and water, thank you.",09-P0,0
+P0,p0,0,idle,8,8,1797524412897,local,generated,,,,,,,,,,660.138854,659,,,0,"I am hungry. Can I have some food and water, thank you.",09-P0,0
+P0,p0,0,light,9,9,1797524421052,local,generated,,,,,,,,,,663.920364,663,,,0,"I am hungry. Can I have some food and water, thank you.",09-P0,1
+P0,p0,0,heavy,10,10,1797524429606,local,generated,,,,,,,,,,659.261823,659,,,0,"I am hungry. Can I have some food and water, thank you.",09-P0,5
+P0,p0,0,drained,11,11,1797524440338,local,generated,,,,,,,,,,663.36974,662,,,0,"I am hungry. Can I have some food and water, thank you.",09-P0,0
+AUTO-v1,auto,1,warmup,12,12,1797524453156,remote,generated,CLOUD,Keep cloud,3,False,848.7171599999999,644.55518,62,0,25.55517999999995,621.744791,619,468.64,0.06,472,"I am hungry. Could I have some food and water, please? Thank you.",10-AUTO-v1,0
+AUTO-v1,auto,0,idle,13,13,1797524457613,remote,generated,CLOUD,Keep cloud,3,False,848.7171599999999,647.2168879999999,50,0,157.78311200000007,807.393177,805,652.86,0.06,473,"I am hungry. Could I have some food and water, please? Thank you.",10-AUTO-v1,0
+AUTO-v1,auto,0,light,14,14,1797524465902,local,generated,LOCAL,Local faster,4,False,848.7171599999999,1271.9596236000002,50,1,190.71715999999992,658.631458,658,,,0,"I am hungry. Can I have some food and water, thank you.",10-AUTO-v1,1
+AUTO-v1,auto,0,heavy,15,15,1797524474337,local,generated,LOCAL,Prefer local,4,False,791.5020119999999,3581.7629764,52,5,129.50201199999992,663.618542,662,,,0,"I am hungry. Can I have some food and water, thank you.",10-AUTO-v1,5
+AUTO-v1,auto,0,drained,16,16,1797524484954,local,generated,LOCAL,Prefer local,4,False,752.6514083999999,662.4508382,85,0,92.65140839999992,661.935833,660,,,0,"I am hungry. Can I have some food and water, thank you.",10-AUTO-v1,0
+AUTO-v2,auto,1,warmup,2,2,1797524568623,remote,generated,CLOUD,Keep cloud,0,False,1960.4113336573641,641.4864636655263,29,0,38.513536334473656,685.424844,680,574.06,0.05,469,"I am hungry. Could I have some food and water, please? Thank you.",11-AUTO-v2,0
+AUTO-v2,auto,0,idle,3,3,1797524573117,remote,generated,CLOUD,Keep cloud,0,False,1960.4113336573641,664.2754236824294,29,0,95.27542368242939,573.299166,569,456.25,0.07,469,"I am hungry. Could I have some food and water, please? Thank you.",11-AUTO-v2,0
+AUTO-v2,auto,0,light,4,4,1797524581191,remote,generated,CLOUD,Keep cloud,0,False,1960.4113336573641,1149.3418180861456,51,1,354.3418180861456,798.853541,795,264.6,464.06,470,"I am hungry. Could I have some food and water, please? Thank you.",11-AUTO-v2,1
+AUTO-v2,auto,0,heavy,5,5,1797524589875,local,generated,LOCAL,Local faster,1,False,1960.4113336573641,2744.1434541240415,51,5,837.4113336573641,1125.968124,1123,,,0,"I am hungry. Can I have some food and water, thank you.",11-AUTO-v2,5
+AUTO-v2,auto,0,drained,6,6,1797524600809,remote,generated,CLOUD,Cloud faster,2,False,668.174829757364,554.8615116116645,58,0,71.13848838833553,629.462968,626,592.8,0.04,468,"I am hungry. Could I have some food and water, please? Thank you.",11-AUTO-v2,0
+P1,p1,1,warmup,7,7,1797524609098,remote,generated,,,,,,,,,,636.359323,634,485.76,0.05,469,"I am hungry. Could I have some food and water, please? Thank you.",12-P1,0
+P1,p1,0,idle,8,8,1797524613518,remote,generated,,,,,,,,,,498.876927,496,473.68,0.04,471,"I am hungry. Could I have some food and water, please? Thank you.",12-P1,0
+P1,p1,0,light,9,9,1797524621482,remote,generated,,,,,,,,,,865.352603,864,264.89,464.84,473,"I am hungry. Could I have some food and water, please? Thank you.",12-P1,1
+P1,p1,0,heavy,10,10,1797524630161,remote,generated,,,,,,,,,,1805.337031,1803,262.81,1460.23,477,"I am hungry. Could I have some food and water, please? Thank you.",12-P1,5
+P1,p1,0,drained,11,11,1797524641845,remote,generated,,,,,,,,,,660.87375,660,539.6,0.07,472,"I am hungry. Could I have some food and water, please? Thank you.",12-P1,0
+P1,p1,1,warmup,12,12,1797524650179,remote,generated,,,,,,,,,,722.714323,719,574.27,0.07,473,"I am hungry. Could I have some food and water, please? Thank you.",13-P1,0
+P1,p1,0,idle,13,13,1797524654645,remote,generated,,,,,,,,,,656.215,655,514.22,0.05,473,"I am hungry. Could I have some food and water, please? Thank you.",13-P1,0
+P1,p1,0,light,14,14,1797524662730,remote,generated,,,,,,,,,,662.419062,660,272.06,295.07,475,"I am hungry. Could I have some food and water, please? Thank you.",13-P1,1
+P1,p1,0,heavy,15,15,1797524671325,remote,generated,,,,,,,,,,1910.17078,1908,252.94,1485.67,477,"I am hungry. Could I have some food and water, please? Thank you.",13-P1,5
+P1,p1,0,drained,16,16,1797524683057,remote,generated,,,,,,,,,,613.718802,612,501.91,0.04,473,"I am hungry. Could I have some food and water, please? Thank you.",13-P1,0
+AUTO-v2,auto,1,warmup,17,17,1797524695715,remote,generated,CLOUD,Keep cloud,2,False,668.174829757364,594.4338053630862,57,0,171.5661946369138,768.963542,766,644.58,0.11,473,"I am hungry. Could I have some food and water, please? Thank you.",14-AUTO-v2,0
+AUTO-v2,auto,0,idle,18,18,1797524700289,remote,generated,CLOUD,Keep cloud,2,False,668.174829757364,732.3891899202739,22,0,154.3891899202739,581.144062,578,457.6,0.04,472,"I am hungry. Could I have some food and water, please? Thank you.",14-AUTO-v2,0
+AUTO-v2,auto,0,light,19,19,1797524708352,local,generated,LOCAL,Local faster,3,False,668.174829757364,1160.2088960098995,41,1,9.174829757364023,661.011198,659,,,0,"I am hungry. Can I have some food and water, thank you.",14-AUTO-v2,1
+AUTO-v2,auto,0,heavy,20,20,1797524716921,local,generated,LOCAL,Prefer local,3,False,666.2432841371387,3197.139366120197,100,5,8.243284137138744,661.365312,658,,,0,"I am hungry. Can I have some food and water, thank you.",14-AUTO-v2,5
+AUTO-v2,auto,0,drained,21,21,1797524727411,local,generated,LOCAL,Prefer local,3,False,664.4890398884279,621.5091903468398,45,0,3.4890398884278966,663.077187,661,,,0,"I am hungry. Can I have some food and water, thank you.",14-AUTO-v2,0
+AUTO-v1,auto,1,warmup,2,2,1797524810764,remote,generated,CLOUD,Cloud faster,1,False,804.984,631.88,34,0,25.879999999999995,610.328125,606,582.64,0.04,469,"I am hungry. Could I have some food and water, please? Thank you.",15-AUTO-v1,0
+AUTO-v1,auto,0,idle,3,3,1797524815135,remote,generated,CLOUD,Keep cloud,1,False,804.984,624.116,28,0,0.8840000000000146,628.740729,625,571.62,0.08,468,"I am hungry. Could I have some food and water, please? Thank you.",15-AUTO-v1,0
+AUTO-v1,auto,0,light,4,4,1797524823221,local,generated,LOCAL,Local faster,2,False,804.984,1195.1568,53,1,130.98400000000004,674.984531,674,,,0,"I am hungry. Can I have some food and water, thank you.",15-AUTO-v1,1
+AUTO-v1,auto,0,heavy,5,5,1797524831773,local,generated,LOCAL,Prefer local,2,False,765.6888,3478.3888,51,5,96.68880000000001,669.940104,669,,,0,"I am hungry. Can I have some food and water, thank you.",15-AUTO-v1,5
+AUTO-v1,auto,0,drained,6,6,1797524842435,local,generated,LOCAL,Prefer local,2,False,736.6821600000001,637.448,50,0,74.68216000000007,663.453802,662,,,0,"I am hungry. Can I have some food and water, thank you.",15-AUTO-v1,0
+P0,p0,1,warmup,7,7,1797524850766,local,generated,,,,,,,,,,661.520209,661,,,0,"I am hungry. Can I have some food and water, thank you.",16-P0,0
+P0,p0,0,idle,8,8,1797524855249,local,generated,,,,,,,,,,656.569687,656,,,0,"I am hungry. Can I have some food and water, thank you.",16-P0,0
+P0,p0,0,light,9,9,1797524863416,local,generated,,,,,,,,,,653.74776,653,,,0,"I am hungry. Can I have some food and water, thank you.",16-P0,1
+P0,p0,0,heavy,10,10,1797524871933,local,generated,,,,,,,,,,662.587292,662,,,0,"I am hungry. Can I have some food and water, thank you.",16-P0,5
+P0,p0,0,drained,11,11,1797524882474,local,generated,,,,,,,,,,658.16224,658,,,0,"I am hungry. Can I have some food and water, thank you.",16-P0,0

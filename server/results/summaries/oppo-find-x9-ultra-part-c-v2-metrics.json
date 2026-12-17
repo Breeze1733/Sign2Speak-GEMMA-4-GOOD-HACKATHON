@@ -1,0 +1,50 @@
+{
+  "AUTO-v1": {
+    "n": 16,
+    "p50": 664.073385,
+    "p95": 807.393177,
+    "mean": 668.7249606875,
+    "total": 10699.599371,
+    "remote": 5,
+    "fallback": 0,
+    "switches": 5,
+    "prediction_mae": 181.453988275,
+    "payload_bytes": 2348
+  },
+  "AUTO-v2": {
+    "n": 16,
+    "p50": 661.188255,
+    "p95": 1125.968124,
+    "mean": 684.1961195,
+    "total": 10947.137912,
+    "remote": 7,
+    "fallback": 0,
+    "switches": 6,
+    "prediction_mae": 119.65738561028488,
+    "payload_bytes": 3286
+  },
+  "P0": {
+    "n": 16,
+    "p50": 662.5197135000001,
+    "p95": 671.374583,
+    "mean": 662.3241665,
+    "total": 10597.186664,
+    "remote": 0,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": null,
+    "payload_bytes": 0
+  },
+  "P1": {
+    "n": 16,
+    "p50": 804.8768745,
+    "p95": 1910.17078,
+    "mean": 1001.8913440625,
+    "total": 16030.261505,
+    "remote": 16,
+    "fallback": 0,
+    "switches": 0,
+    "prediction_mae": null,
+    "payload_bytes": 7586
+  }
+}
