@@ -1,5 +1,7 @@
 # Part C · Android 与 Windows PC 的动态计算划分
 
+[AUTO 3.0 三设备真机对照](../server/results/devices-auto-v3.md)汇总 OPPO Find X9 Ultra、MatePad Pro 和 M50 的组句决策、故障恢复及 P2 分类回放。
+
 Cloud 只指局域网中的 Windows GPU 电脑。手机沿用 `edge_url` 和 `edge_token`，忽略原公网配置。在相机页点 Cloud，输入电脑的局域网地址和配对 token，检查服务再保存。地址变化需重新输入 token。仅在可信网络使用 HTTP。
 
 AUTO 2.0 在片段边界选 M3，在提交句子时选 M5。P0 全本地，P1 仅卸载 M5，P2 卸载 M3 和 M5，内部组合 P3 仅卸载 M3。手动模式仍为 P0、P1、P2。组合以提交时的分类位置和实际生成来源为准。固定输入绕过 M3。
