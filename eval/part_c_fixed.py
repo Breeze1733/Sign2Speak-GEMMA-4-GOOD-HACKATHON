@@ -75,7 +75,13 @@ def main():
     parser.add_argument("--comparison", choices=["P0", "P1", "AUTO-v1", "AUTO-v2"],
                         help="One matched four-phase run using the already installed timing APK")
     parser.add_argument("--test-link", type=Path, help="Profile file passed to the PC experiment server")
+    parser.add_argument("--resume-phase", choices=["delay-50", "delay-100", "delay-200", "delay-500",
+                                                   "rate-50", "rate-10", "rate-5", "rate-1",
+                                                   "loss-1", "loss-3", "loss-5"],
+                        help="Start a new link replay folder at this phase, after a fresh warmup")
     args = parser.parse_args()
+    if args.resume_phase and not (args.test_link and args.replay):
+        parser.error("--resume-phase requires --test-link and --replay")
     if args.test_link and (args.load_pc or args.wifi_cycles or not args.test_link.is_file()):
         parser.error("Link experiment requires its own existing PC profile file")
     if args.comparison and (not args.load_pc or args.auto_only):
@@ -159,6 +165,12 @@ def main():
                 for e in sample:
                     if e["trial_id"] == marker["trial_id"] and e["session"] == marker["session"]:
                         print(json.dumps(dict(e, phase=phase)), file=f)
+            requests = [e["request_id"] for e in sample if e["event"] == "sentence_submitted"]
+            returns = [e["request_id"] for e in sample if e["event"] == "sentence_returned"]
+            if requests != returns:
+                backup = shell("logcat", "-d", "-v", "raw", "-s", "S2S_PERF:I")
+                (folder / f"incomplete-{index}.log").write_text(backup, encoding="utf8")
+                raise RuntimeError("Incomplete replay translation log. Check the device backup before resuming")
             windows = [e for e in sample if e["event"] == "m3_result"]
             print(mode, index, "windows", len(windows), "sentences", pending, flush=True)
             if not windows or (mode != "AUTO" and any(
@@ -265,6 +277,9 @@ def main():
                 if not args.replay:
                     schedule += [("timeout", {"delay": 1800}), ("restored", {}),
                                  ("reject", {"reject": True}), ("recovered", {})]
+                if args.resume_phase:
+                    start = next(i for i, (name, _) in enumerate(schedule) if name == args.resume_phase)
+                    schedule = schedule[start:]
                 i = 0
                 for phase, config in schedule:
                     profile(phase, **config)
