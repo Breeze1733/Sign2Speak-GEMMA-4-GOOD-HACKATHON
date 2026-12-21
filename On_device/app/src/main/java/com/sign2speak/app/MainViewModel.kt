@@ -48,7 +48,15 @@ data class AppState(
     val style: String = "friendly",
     val isTranslating: Boolean = false,
     val pipelineMode: String = "p0",          // p0 local | p1 remote G2T | p2 remote M3+G2T | auto M5
-    val decision: String = "",
+    val displayRequest: String = "",
+    val autoTrace: DecisionTrace? = null,
+    val m3Remote: Boolean? = null,
+    val m3Reason: String = "",
+    val decisionHealth: Health? = null,
+    val healthChecked: Boolean = false,
+    val submittedGlosses: List<String> = emptyList(),
+    val fixedInput: Boolean = false,
+    val submittedRemoteM3: Boolean = false,
     val lastSource: String = "",             // local | remote | local_fallback
     val lastStatus: String = "",
     val lastM3Status: String = "off",        // off | starting | ready | ok 18ms | busy | timeout ...
@@ -67,6 +75,7 @@ data class AppState(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
+    val stages = StageTracker()
     private val _state = MutableStateFlow(AppState())
     val state: StateFlow<AppState> = _state.asStateFlow()
 
@@ -187,7 +196,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 try { calibrate(current, recognition) }
                 finally { recognition.closeProbe() }
             }
-            polling = viewModelScope.launch(Dispatchers.IO) { current.monitor.poll(current.config) }
+            polling = viewModelScope.launch(Dispatchers.IO) {
+                current.monitor.poll(current.config) { health ->
+                    if (router === current && storedConfig.pipelineMode == "auto") {
+                        _state.update { it.copy(decisionHealth = health, healthChecked = true) }
+                    }
+                }
+            }
         }
     }
     private val appSessionId  = UUID.randomUUID().toString().take(8)
@@ -306,6 +321,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else           -> "p0"
         }
         if (normalized == _state.value.pipelineMode) return
+        stages.reset()
         storedConfig = storedConfig.copy(pipelineMode = normalized)
         configStore.savePipelineMode(normalized)
         sessionEpoch.incrementAndGet()
@@ -315,7 +331,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update {
             it.copy(
                 pipelineMode = normalized,
-                decision = "",
+                autoTrace = null, m3Remote = null, m3Reason = "",
+                decisionHealth = null, healthChecked = false,
+                submittedGlosses = emptyList(), fixedInput = false,
+                lastSource = "", lastStatus = "", translatedSentence = "",
                 lastM3Status = if (normalized == "p2") "starting" else "off",
             )
         }
@@ -357,7 +376,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         router = makeRouter()
         m3 = AutoRecognition(router.profile, classifierVersion)
         setForeground(foreground)
-        _state.update { it.copy(decision = "") }
+        _state.update {
+            it.copy(autoTrace = null, m3Reason = "", decisionHealth = null, healthChecked = false)
+        }
     }
 
     fun remoteSettingsForDialog(): Pair<String, Boolean> =
@@ -401,7 +422,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             if (status == "busy") m3.window(router.monitor.latest, true, 0.0, dropped = true)
                             if (status in listOf("timeout", "error", "unconfigured") || status.startsWith("http_")) {
                                 m3.failure()
-                                m3.decide(router.monitor.latest, PerfTrace.current)
+                                val reason = m3.decide(router.monitor.latest, PerfTrace.current)
+                                _state.update { it.copy(m3Reason = reason) }
                                 ensureController("auto")
                             }
                         }
@@ -415,6 +437,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         controller = created
         manualCutoff = -1L
         controllerMode = path
+        _state.update { it.copy(m3Remote = path == "p2") }
         return created
     }
 
@@ -439,6 +462,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearBuffer() {
+        stages.reset()
         // Invalidate any in-flight sentence: its response belongs to an older session.
         sessionEpoch.incrementAndGet()
         controller?.invalidate()
@@ -462,6 +486,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     currentSign = "", currentConf = 0f, top3 = emptyList(),
                     pendingGlosses = emptyList(), translatedSentence = "",
                     isTranslating = false, lastSource = "", lastStatus = "",
+                    autoTrace = null, submittedGlosses = emptyList(),
+                    fixedInput = false,
                     handDetected = false, fps = 0f,
                     detectedHands = emptyList(), faceDots = emptyList(),
                     lastM3Status = if (it.pipelineMode == "p2") "ready" else "off",
@@ -510,7 +536,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val h = router.monitor.latest
             val emergency = m3.policy.remote && !m3.available(h)
             if (emergency || (boundary && hasHand)) {
-                m3.decide(h, perf.trial)
+                val reason = m3.decide(h, perf.trial)
+                _state.update { it.copy(m3Reason = reason) }
                 boundary = false
             }
         }
@@ -567,6 +594,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // A new local controller has no prediction until its first complete window.
         if (event.source == "local" && event.windowId == 0L) return
         if (event.inferred && event.hasHand && event.windowId > 0) {
+            stages.classified(ctx.perf.timing, event.clientMs)
             PerfTrace.event("m3_result", ctx.trial, "source" to event.source, "window_id" to event.windowId,
                 "client_ms" to event.clientMs, "bytes" to event.payloadBytes, "frame_id" to ctx.perf.frameId)
         }
@@ -616,6 +644,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Seuil 50% : on n'accepte un nouveau signe que s'il est suffisamment confiant.
         if (currentSign.isNotEmpty() && currentConf >= 0.5f && currentSign != lastStableLabel) {
             if (lastStableLabel.isNotEmpty()) glossBuffer.push(lastStableLabel)
+            stages.accepted(currentSign, ctx.perf.timing, event.clientMs)
             lastStableLabel = currentSign
         } else if (currentSign.isEmpty() && lastStableLabel.isNotEmpty()) {
             glossBuffer.push(lastStableLabel)
@@ -649,6 +678,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         submittedNs: Long = PerfTrace.now(), trial: PerfTrial = PerfTrace.current,
     ) {
         val requestId = PerfTrace.nextRequest()
+        val submittedStages = stages.submit(requestId, trigger, glosses,
+            submittedNs.takeIf { it > 0 } ?: SystemClock.elapsedRealtimeNanos())
         val sentenceId = perfSentenceSeq
         val wordCount = if (trigger == "fixed_five") glosses.size else perfWordOrdinal
         perfSentenceSeq++
@@ -674,7 +705,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         "reason" to "session_changed_before_start")
                     return@withLock
                 }
-                _state.update { it.copy(isTranslating = true) }
+                stages.generating(submittedStages)
+                _state.update {
+                    it.copy(isTranslating = true, autoTrace = null, translatedSentence = "",
+                        lastSource = "", lastStatus = "", submittedGlosses = glosses.toList(),
+                        fixedInput = trigger == "fixed_five", submittedRemoteM3 = remoteAtSubmit)
+                }
                 PerfTrace.event("generation_started", trial, "request_id" to requestId, "mode" to mode)
 
                 val outcome = if (mode == "auto") {
@@ -684,7 +720,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         run = { it.translate(glosses, style, trial, requestId, sessionId, sentenceId) },
                         show = { trace ->
                             if (sessionEpoch.get() == epochAtSubmit) {
-                                _state.update { it.copy(decision = trace.display()) }
+                                _state.update { it.copy(autoTrace = trace) }
                             }
                         })
                 } else runTranslation(mode, glosses, style, trial, requestId, sessionId, sentenceId)
@@ -696,6 +732,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     return@withLock
                 }
 
+                val returnedNs = SystemClock.elapsedRealtimeNanos()
                 PerfTrace.event("sentence_returned", trial, "request_id" to requestId,
                     "text" to outcome.text, "source" to outcome.source,
                     "status" to outcome.status,
@@ -704,12 +741,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     "server_queue_ms" to (outcome.serverQueueMs ?: -1.0),
                     "server_inference_ms" to (outcome.serverInferenceMs ?: -1.0))
 
+                val actualMs = if (submittedNs > 0) (returnedNs - submittedNs) / 1e6
+                    else returnedNs / 1e6 - submittedMs
+                stages.returned(requestId, actualMs, returnedNs, outcome.isRealSentence)
                 val sentence = outcome.text
                 if (sentence.isNotBlank()) {
                     val entry      = HistoryEntry(System.currentTimeMillis(), glosses, sentence)
                     val newHistory = (_state.value.history + entry).takeLast(20)
                     _state.update {
                         it.copy(
+                            displayRequest = requestId,
                             translatedSentence = sentence,
                             isTranslating      = false,
                             history            = newHistory,
@@ -730,6 +771,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     _state.update {
                         it.copy(
                             isTranslating      = false,
+                            displayRequest = requestId,
                             translatedSentence = glosses.joinToString(" ").uppercase(),
                             lastSource         = outcome.source,
                             lastStatus         = outcome.status,

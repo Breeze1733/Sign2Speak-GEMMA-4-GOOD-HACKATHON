@@ -33,7 +33,7 @@ class AutoRecognition(val profile: DevicePerformanceProfile, val version: String
         SystemClock.elapsedRealtime() - h.at in 0..15000L && SystemClock.elapsedRealtime() >= retryAt
 
     fun failure() { retryAt = SystemClock.elapsedRealtime() + 30000 }
-    @Synchronized fun decide(h: Health?, trial: PerfTrial) {
+    @Synchronized fun decide(h: Health?, trial: PerfTrial): String {
         val local = profile.sample(localKey)
         val pc = h?.let { profile.sample(pcKey(it)) }
         val cost = if (pc == null) 0.0 else
@@ -48,6 +48,7 @@ class AutoRecognition(val profile: DevicePerformanceProfile, val version: String
             "local_rate" to local.rate, "pc_rate" to (pc?.rate ?: 0.0),
             "drop_ratio" to (pc?.dropRatio ?: 0.0), "drops" to (pc?.dropped ?: 0), "bytes" to (pc?.bytes ?: 0L), "rtt_ms" to (h?.rtt ?: -1.0),
             "queue_depth" to (h?.classifierDepth ?: -1))
+        return reason
     }
 
     @Synchronized fun window(h: Health?, pc: Boolean, ms: Double, bytes: Int = 0, dropped: Boolean = false,

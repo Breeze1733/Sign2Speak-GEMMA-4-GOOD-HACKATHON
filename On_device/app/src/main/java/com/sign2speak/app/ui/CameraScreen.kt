@@ -45,12 +45,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -75,14 +76,16 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.sign2speak.app.Stage
+import com.sign2speak.app.StageTracker
 import com.sign2speak.app.AppState
 import com.sign2speak.app.BuildConfig
 import com.sign2speak.app.CameraManager
@@ -90,6 +93,8 @@ import com.sign2speak.app.DetectedHand
 import com.sign2speak.app.HistoryEntry
 import com.sign2speak.app.LandmarkPoint
 import com.sign2speak.app.MainViewModel
+import com.sign2speak.app.Placement
+import com.sign2speak.app.combination
 import java.io.File
 
 // ─── MediaPipe hand skeleton connections (21 keypoints) ──────────────────────
@@ -122,6 +127,11 @@ fun CameraScreen(
     onRequestCameraPermission: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
+    LaunchedEffect(state.displayRequest) {
+        if (state.displayRequest.isNotEmpty()) {
+            androidx.compose.runtime.withFrameNanos { viewModel.stages.displayed(state.displayRequest) }
+        }
+    }
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
@@ -153,13 +163,14 @@ fun CameraScreen(
     }
 
     val cameraManager = remember {
-        CameraManager(context) { hand, face, ts, imgW, imgH, perf ->
+        CameraManager(context, viewModel.stages) { hand, face, ts, imgW, imgH, perf ->
             viewModel.onFrameProcessed(hand, face, ts, imgW, imgH, perf)
         }
     }
     val framePackSource = remember {
         FramePackSource(
             context = context,
+            stages = viewModel.stages,
             onFrame = { hand, face, ts, imgW, imgH, perf, bmp, idx, total ->
                 viewModel.onFrameProcessed(hand, face, ts, imgW, imgH, perf)
                 mainHandler.post {
@@ -254,11 +265,12 @@ fun CameraScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 StatusPanel(state)
-                if (BuildConfig.TIMING_ENABLED) PerfTestPanel(viewModel)
-                HistoryPanel(
-                    history  = state.history,
-                    onReplay = { entry -> viewModel.replaySentence(entry.interpretation) },
+                StagePanel(viewModel.stages)
+                if (BuildConfig.TIMING_ENABLED) PerfTestPanel(
+                    viewModel = viewModel,
+                    enabled = !state.isTranslating && state.pendingGlosses.isEmpty(),
                 )
+                HistoryPanel(state, viewModel::replaySentence)
             }
 
             // Top-right: .bin source controls + top-3 predictions
@@ -286,15 +298,10 @@ fun CameraScreen(
                     onOpenClips = { showClipsDialog = true },
                 )
                 TranslationModePanel(
-                    decision     = state.decision,
-                    mode         = state.pipelineMode,
-                    lastSource   = state.lastSource,
-                    lastStatus   = state.lastStatus,
-                    lastM3Status = state.lastM3Status,
+                    state        = state,
                     onSelect     = { viewModel.setPipelineMode(it) },
                     onConfigure  = { showRemoteDialog = true },
                 )
-                Top3Panel(state)
             }
 
             // Top-center: heard text from hearing person
@@ -315,7 +322,7 @@ fun CameraScreen(
                     state = state,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = 168.dp),
+                        .padding(bottom = if (state.submittedGlosses.isNotEmpty()) 208.dp else 168.dp),
                 )
             }
 
@@ -453,6 +460,85 @@ private fun LandmarkOverlay(
 // ─── Status panel (top-left) ──────────────────────────────────────────────────
 
 @Composable
+private fun StagePanel(tracker: StageTracker) {
+    val step by tracker.state.collectAsState()
+    val heading = when (step.current) {
+        Stage.FRAME -> "M1  Preparing frame"
+        Stage.LANDMARKS -> "M2  Detecting landmarks"
+        Stage.CLASSIFY -> "M3  Classifying"
+        Stage.SEGMENT -> "M4  Collecting words"
+        Stage.GENERATE -> "M5  Generating"
+        Stage.DISPLAY -> "M6  Rendering"
+        Stage.DONE -> if (step.failed) "Finished · No sentence" else "Complete"
+    }
+    Column(
+        Modifier.widthIn(max = minOf(212f, LocalConfiguration.current.screenWidthDp * .39f).dp)
+            .background(Scrim, RoundedCornerShape(8.dp)).padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(heading, color = if (step.failed) Orange else if (step.current == Stage.DONE) Green else Cyan,
+            fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 15.sp)
+        if (step.fixed) {
+            Text("Fixed input · M1–M4 skipped", color = Gray, fontSize = 10.sp, lineHeight = 13.sp)
+        } else {
+            TimingRow("Word · ms", listOf("M1", "M2", "M3"), Gray)
+            val scroll = rememberScrollState()
+            LaunchedEffect(step.words.size, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
+            Column(Modifier.heightIn(max = 104.dp).verticalScroll(scroll)) {
+                for (word in step.words) {
+                    WordRow(word.label.uppercase(), word.frame, word.windowMs, Green)
+                }
+                if (step.words.isEmpty() || step.current == Stage.CLASSIFY) {
+                    WordRow("Live", step.frame, step.windowMs, Cyan, step.preparedMs)
+                }
+            }
+            StageTime("M4  Buffer", step.segmentMs, step.current == Stage.SEGMENT)
+        }
+        StageTime("M5  Generate", step.generateMs, step.current == Stage.GENERATE)
+        StageTime("M6  Display", step.displayMs, step.current == Stage.DISPLAY)
+        StageTime("Total", step.totalMs, false, true)
+    }
+}
+
+private fun elapsedText(ms: Double?): String = when {
+    ms == null -> "—"
+    ms < .1 -> "<0.1"
+    ms >= 100 -> "%.0f".format(java.util.Locale.US, ms)
+    else -> "%.1f".format(java.util.Locale.US, ms)
+}
+
+@Composable
+private fun WordRow(label: String, frame: com.sign2speak.app.FrameTiming?, window: Double?, color: Color, prepared: Double? = null) {
+    TimingRow(label, listOf(
+        elapsedText(frame?.let { (it.ready - it.start) / 1e6 } ?: prepared),
+        elapsedText(frame?.let { (it.detected - it.ready) / 1e6 }),
+        elapsedText(window),
+    ), color)
+}
+
+@Composable
+private fun TimingRow(label: String, values: List<String>, color: Color) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(label, Modifier.weight(1.85f), color = color, fontSize = 10.sp, lineHeight = 14.sp,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        for (value in values) {
+            Text(value, Modifier.weight(1f), color = color, textAlign = TextAlign.End,
+                fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun StageTime(label: String, ms: Double?, active: Boolean, total: Boolean = false) {
+    val weight = if (total) FontWeight.Bold else FontWeight.Normal
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = if (active) Cyan else White, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = weight)
+        Text(if (ms != null) elapsedText(ms) + " ms" else if (active) "…" else "—",
+            color = if (ms != null) Green else Gray, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = weight)
+    }
+}
+
+@Composable
 private fun StatusPanel(state: AppState) {
     Column(
         modifier = Modifier
@@ -475,31 +561,7 @@ private fun StatusPanel(state: AppState) {
             )
         }
 
-        // Per-hand label
-        state.detectedHands.forEach { hand ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier.size(6.dp).clip(CircleShape)
-                        .background(if (hand.isLeft) Green else Orange)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = if (hand.isLeft) "LEFT  ✓" else "RIGHT",
-                    color = if (hand.isLeft) Green else Orange,
-                    fontSize = 11.sp,
-                    fontWeight = if (hand.isLeft) FontWeight.Bold else FontWeight.Normal,
-                )
-            }
-        }
 
-        // Reminder if no left hand
-        if (state.detectedHands.none { it.isLeft }) {
-            Text(
-                text     = "→ Show left hand",
-                color    = Yellow.copy(alpha = 0.85f),
-                fontSize = 10.sp,
-            )
-        }
     }
 }
 
@@ -586,85 +648,6 @@ private fun SourceControlPanel(
     }
 }
 
-// ─── Top-3 predictions (top-right) ───────────────────────────────────────────
-
-@Composable
-private fun Top3Panel(state: AppState) {
-    if (state.top3.isEmpty()) return
-    Column(
-        modifier = Modifier
-            .background(Scrim, RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.End,
-    ) {
-        state.top3.forEachIndexed { i, (label, conf) ->
-            Text(
-                text       = "${label.uppercase()}  ${(conf * 100).toInt()}%",
-                color      = if (i == 0) White else Gray,
-                fontSize   = if (i == 0) 15.sp else 12.sp,
-                fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal,
-            )
-        }
-    }
-}
-
-// ─── History panel (top-left) ─────────────────────────────────────────────────
-
-@Composable
-private fun HistoryPanel(history: List<HistoryEntry>, onReplay: (HistoryEntry) -> Unit) {
-    if (history.isEmpty()) return
-    LazyColumn(
-        modifier = Modifier
-            .widthIn(max = 260.dp)
-            .heightIn(max = 220.dp)
-            .background(Scrim, RoundedCornerShape(8.dp))
-            .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        reverseLayout = true,
-    ) {
-        items(history, key = { it.id }) { entry ->
-            HistoryRow(entry = entry, onReplay = { onReplay(entry) })
-        }
-    }
-}
-
-@Composable
-private fun HistoryRow(entry: HistoryEntry, onReplay: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
-            Text(
-                text       = entry.glosses.joinToString(" | ").uppercase(),
-                color      = Cyan.copy(alpha = 0.75f),
-                fontSize   = 8.sp,
-                fontFamily = FontFamily.Monospace,
-                maxLines   = 1,
-                overflow   = TextOverflow.Ellipsis,
-            )
-            Text(
-                text       = entry.interpretation,
-                color      = White,
-                fontSize   = 11.sp,
-                lineHeight = 14.sp,
-                maxLines   = 2,
-                overflow   = TextOverflow.Ellipsis,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(26.dp)
-                .background(Color(0xFF0D47A1), CircleShape)
-                .clickable { onReplay() },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("▶", color = White, fontSize = 9.sp)
-        }
-    }
-}
-
 // ─── Current sign ─────────────────────────────────────────────────────────────
 
 @Composable
@@ -684,7 +667,8 @@ private fun CurrentSignDisplay(state: AppState, modifier: Modifier) {
             Text(
                 text       = state.currentSign.uppercase(),
                 color      = color,
-                fontSize   = 54.sp,
+                fontSize   = 32.sp,
+                lineHeight = 36.sp,
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
@@ -714,6 +698,81 @@ private fun TranslatingSpinner(modifier: Modifier) {
     }
 }
 
+@Composable
+private fun HistoryPanel(state: AppState, onReplay: (String) -> Unit) {
+    // Only exclude the result already shown at the bottom. Repeated trials remain distinct.
+    val previous = remember(state.history, state.translatedSentence, state.submittedGlosses) {
+        val latest = state.history.lastOrNull()
+        val shown = latest != null && latest.interpretation == state.translatedSentence &&
+            latest.glosses == state.submittedGlosses
+        if (shown) state.history.dropLast(1).asReversed() else state.history.asReversed()
+    }
+    if (previous.isEmpty()) return
+    val screen = LocalConfiguration.current
+    var expanded by remember { mutableStateOf(screen.screenHeightDp >= 650) }
+    val list = rememberLazyListState()
+    LaunchedEffect(previous.first().id, expanded) {
+        if (expanded) list.scrollToItem(0)
+    }
+    Column(
+        Modifier.width(minOf(212f, screen.screenWidthDp * .39f).dp)
+            .background(Scrim, RoundedCornerShape(8.dp)),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable { expanded = !expanded }
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("History · ${previous.size}", color = White, fontSize = 12.sp,
+                lineHeight = 16.sp, fontWeight = FontWeight.Bold)
+            Text(if (expanded) "Hide  ▴" else "Show  ▾", color = Cyan, fontSize = 11.sp,
+                lineHeight = 16.sp)
+        }
+        if (expanded) {
+            LazyColumn(
+                state = list,
+                modifier = Modifier.fillMaxWidth().heightIn(max = when {
+                    screen.screenHeightDp >= 960 -> 166.dp
+                    screen.screenHeightDp >= 760 -> 116.dp
+                    else -> 86.dp
+                }),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) {
+                items(previous, key = { it.id }) { entry ->
+                    HistoryRow(entry, state.isMuted, onReplay)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(entry: HistoryEntry, muted: Boolean, onReplay: (String) -> Unit) {
+    val time = remember(entry.id) {
+        java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date(entry.id))
+    }
+    Column(Modifier.fillMaxWidth().padding(bottom = 7.dp)) {
+        Spacer(Modifier.fillMaxWidth().height(1.dp).background(White.copy(alpha = .16f)))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(time, color = Gray, fontSize = 10.sp, lineHeight = 12.sp, modifier = Modifier.weight(1f))
+            Box(
+                Modifier.size(28.dp).padding(2.dp)
+                    .background(if (muted) Color.DarkGray else Color(0xFF0D47A1), CircleShape)
+                    .clickable(enabled = !muted, onClickLabel = "Replay sentence") {
+                        onReplay(entry.interpretation)
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("▶", color = if (muted) Gray else White, fontSize = 10.sp, lineHeight = 12.sp)
+            }
+        }
+        Text(entry.glosses.joinToString(" · ").uppercase(), color = Cyan,
+            fontWeight = FontWeight.Bold, fontSize = 10.sp, lineHeight = 13.sp)
+        Text(entry.interpretation, color = White, fontSize = 11.sp, lineHeight = 14.sp)
+    }
+}
+
 // ─── Bottom info panel (glosses + translation) ────────────────────────────────
 
 @Composable
@@ -722,6 +781,22 @@ private fun BottomInfoPanel(state: AppState, modifier: Modifier) {
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp),
         horizontalAlignment = Alignment.Start,
     ) {
+        if (state.submittedGlosses.isNotEmpty()) {
+            Text(
+                text = if (state.fixedInput) "FIXED M5 (M3 bypassed)" else "SUBMITTED GLOSSES",
+                color = Cyan, fontWeight = FontWeight.Bold, fontSize = 10.sp,
+                modifier = Modifier.fillMaxWidth().background(Scrim, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+            Text(
+                text = state.submittedGlosses.joinToString("  ").uppercase(),
+                color = White, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().background(Scrim, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+            Spacer(Modifier.height(4.dp))
+        }
         if (state.pendingGlosses.isNotEmpty()) {
             Text(
                 text       = state.pendingGlosses.joinToString("  ").uppercase(),
@@ -794,64 +869,116 @@ private fun HeardTextPanel(text: String, isListening: Boolean, modifier: Modifie
 
 @Composable
 private fun TranslationModePanel(
-    decision     : String,
-    mode         : String,
-    lastSource   : String,
-    lastStatus   : String,
-    lastM3Status : String,
-    onSelect     : (String) -> Unit,
-    onConfigure  : () -> Unit,
+    state: AppState,
+    onSelect: (String) -> Unit,
+    onConfigure: () -> Unit,
 ) {
+    val mode = state.pipelineMode
+    val auto = mode == "auto"
+    val trace = state.autoTrace
+    val m3Cloud = if (auto) state.m3Remote == true else mode == "p2"
+    val m5Choice = if (auto) trace?.plan?.placement else if (mode == "p0") Placement.LOCAL else Placement.CLOUD
+    val actualPlacement = when (state.lastSource) {
+        "remote" -> Placement.CLOUD
+        "local", "local_fallback" -> Placement.LOCAL
+        else -> null
+    }
+    val fallback = state.lastSource == "local_fallback" || trace?.fallback == true
+    val generated = state.lastStatus == "generated"
+    val completed = state.lastStatus.isNotEmpty()
+    val resultPlacement = actualPlacement ?: m5Choice
+    val partition = if (!auto) mode.uppercase() else if (resultPlacement == null ||
+        resultPlacement == Placement.NONE || (completed && !generated)) "—"
+        else combination(state.submittedRemoteM3, resultPlacement == Placement.CLOUD).uppercase()
+    val health = state.decisionHealth
+    val healthLabel = when {
+        !state.healthChecked -> "Checking"
+        health == null -> "Offline"
+        !health.m5Ready -> "Not ready"
+        else -> "Online"
+    }
+    val panelWidth = minOf(246f, LocalConfiguration.current.screenWidthDp * .59f).dp
+
     Column(
-        modifier = Modifier
+        modifier = Modifier.widthIn(max = panelWidth)
             .background(Scrim, RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ModeChip("AUTO", mode == "auto", Cyan) { onSelect("auto") }
-            ModeChip("P0", mode == "p0", Color(0xFF4E342E)) { onSelect("p0") }
-            ModeChip("P1", mode == "p1", Color(0xFF00695C)) { onSelect("p1") }
-            ModeChip("P2", mode == "p2", Color(0xFF283593)) { onSelect("p2") }
-            Box(
-                modifier = Modifier
-                    .background(Color(0xFF263238), RoundedCornerShape(6.dp))
-                    .clickable { onConfigure() }
-                    .padding(horizontal = 7.dp, vertical = 4.dp),
-            ) {
-                Text("Cloud", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+            ModeChip("AUTO", auto, Color(0xFF0069A6)) { onSelect("auto") }
+            ModeChip("P0", mode == "p0", Color(0xFF316A4C)) { onSelect("p0") }
+            ModeChip("P1", mode == "p1", Color(0xFF285BA1)) { onSelect("p1") }
+            ModeChip("P2", mode == "p2", Color(0xFF285BA1)) { onSelect("p2") }
+            ModeChip("Cloud", false, Cyan, onConfigure)
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("M3 Classification", color = Gray, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+                Text(
+                    if (auto && state.m3Remote == null) "WAITING" else if (m3Cloud) "CLOUD" else "LOCAL",
+                    color = if (auto && state.m3Remote == null) Gray else if (m3Cloud) Cyan else Green,
+                    fontSize = 16.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text("M5 Generation", color = Gray, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+                Text(
+                    if (fallback) "LOCAL ↩" else m5Choice?.name ?: "WAITING",
+                    color = if (fallback) Orange else placementColor(m5Choice),
+                    fontSize = 16.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
             }
         }
-        if (mode == "auto") {
-            Text(decision.ifBlank { "AUTO - waiting for sentence" }, color = Cyan,
-                fontSize = 10.sp, lineHeight = 13.sp)
-        }
-        if (lastSource.isNotEmpty()) {
-            val sourceLabel = if (lastSource == "remote") "Cloud" else lastSource
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(if (auto) "AUTO 3.0 · $partition" else "Partition $partition",
+                color = White, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
             Text(
-                text = "last: $sourceLabel ${lastStatus.take(20)}",
-                color = Cyan,
-                fontSize = 9.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 230.dp),
+                when {
+                    state.isTranslating -> "Running"
+                    generated -> "Generated"
+                    completed -> "Failed"
+                    else -> "Ready"
+                },
+                color = if (fallback || (completed && !generated)) Orange else if (generated) Green else Gray,
+                fontSize = 11.sp, lineHeight = 13.sp,
             )
         }
-        if (mode == "p2") {
-            Text(
-                text = "M3: ${lastM3Status.take(20)}",
-                color = Color(0xFF80CBC4),
-                fontSize = 9.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 230.dp),
-            )
+        if (auto) {
+            Text("Decision: ${trace?.plan?.reason ?: "Awaiting input"}",
+                color = White, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 2)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Est. local ${formatMs(trace?.estimate?.local)}", color = Green, fontSize = 11.sp, lineHeight = 13.sp)
+                Text("Est. cloud ${formatMs(trace?.estimate?.cloud)}", color = Cyan, fontSize = 11.sp, lineHeight = 13.sp)
+            }
+            Text("Cloud $healthLabel · RTT ${formatMs(health?.rtt)} · Queue ${health?.depth ?: "—"}",
+                color = if (healthLabel == "Online") Cyan else if (state.healthChecked) Orange else Gray,
+                fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2)
+            if (fallback) {
+                Text("Fallback: CLOUD → LOCAL", color = Orange, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
+            } else {
+                Text("No fallback", color = Gray, fontSize = 10.sp, lineHeight = 12.sp)
+            }
+        } else if (completed && actualPlacement != null) {
+            Text("Executed ${actualPlacement.name}", color = if (fallback) Orange else White,
+                fontSize = 11.sp, lineHeight = 13.sp)
+        }
+        if (auto && state.m3Reason.isNotBlank()) {
+            Text("M3 · ${state.m3Reason}", color = Gray, fontSize = 10.sp, lineHeight = 12.sp)
+        } else if (m3Cloud && state.lastM3Status != "off") {
+            Text("M3: ${state.lastM3Status}", color = Gray, fontSize = 10.sp, lineHeight = 12.sp)
         }
     }
+}
+
+private fun formatMs(ms: Double?): String =
+    if (ms == null || !ms.isFinite() || ms < 0) "—" else "${ms.toInt()} ms"
+
+private fun placementColor(placement: Placement?): Color = when (placement) {
+    Placement.LOCAL -> Green
+    Placement.CLOUD -> Cyan
+    Placement.NONE -> Orange
+    null -> Gray
 }
 
 @Composable
@@ -874,6 +1001,7 @@ private fun ModeChip(
             text       = label,
             color      = White,
             fontSize   = 10.sp,
+            lineHeight = 12.sp,
             fontWeight = FontWeight.Bold,
         )
     }

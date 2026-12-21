@@ -16,7 +16,7 @@ class RuntimeMonitor {
     @Volatile var latest: Health? = null
         private set
 
-    suspend fun poll(config: RemoteConfig) {
+    suspend fun poll(config: RemoteConfig, onSample: (Health?) -> Unit = {}) {
         while (currentCoroutineContext().isActive && config.isUsable) {
             val start = SystemClock.elapsedRealtime()
             val sample = runCatching {
@@ -43,7 +43,10 @@ class RuntimeMonitor {
                     conn.disconnect()
                 }
             }.getOrNull()
-            if (currentCoroutineContext().isActive) latest = sample
+            if (currentCoroutineContext().isActive) {
+                latest = sample
+                onSample(sample)
+            }
             withTimeoutOrNull((5000L - (SystemClock.elapsedRealtime() - start)).coerceAtLeast(100)) { wake.receive() }
         }
     }

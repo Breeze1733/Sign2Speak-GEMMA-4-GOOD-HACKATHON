@@ -8,7 +8,8 @@ import java.util.concurrent.atomic.AtomicLong
 
 data class PerfTrial(val id: Long, val expected: String)
 data class PerfFrame(val trial: PerfTrial, val observedNs: Long, val detectedNs: Long, val frameId: Long,
-    val episodeId: Long = 0, val firstHandNs: Long = 0, val firstHandDetectedNs: Long = 0) {
+    val episodeId: Long = 0, val firstHandNs: Long = 0, val firstHandDetectedNs: Long = 0,
+    val timing: FrameTiming? = null) {
     companion object {
         val Disabled = PerfFrame(PerfTrial(0, ""), 0, 0, -1)
     }

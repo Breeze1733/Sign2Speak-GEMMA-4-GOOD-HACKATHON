@@ -20,6 +20,7 @@ private const val TAG = "CameraManager"
 
 class CameraManager(
     private val context: Context,
+    private val stages: StageTracker,
     private val onFrame: (handResult: HandLandmarkerResult?, faceResult: FaceLandmarkerResult?, timestampMs: Long, imgW: Int, imgH: Int, perf: PerfFrame) -> Unit,
 ) {
 
@@ -80,6 +81,7 @@ class CameraManager(
         try {
             if (!isRunning || !isDetectorReady) return
 
+            val sample = android.os.SystemClock.elapsedRealtimeNanos()
             val timestampMs = frameIndex * 33L
             val bitmap = imageProxy.toRgbaBitmap() ?: return
 
@@ -87,7 +89,10 @@ class CameraManager(
                 Log.i(TAG, "Bitmap dims: ${bitmap.width}×${bitmap.height}, rotation=${imageProxy.imageInfo.rotationDegrees}°")
             }
 
+            val ready = android.os.SystemClock.elapsedRealtimeNanos()
+            stages.frameReady(sample, ready)
             val detection = landmarkDetector.detect(bitmap, timestampMs)
+            val timing = FrameTiming(sample, ready, android.os.SystemClock.elapsedRealtimeNanos())
             val perf = if (BuildConfig.TIMING_ENABLED) {
                 val handFinishedNs = PerfTrace.now()
                 PerfTrace.observeHand(
@@ -97,7 +102,8 @@ class CameraManager(
             } else {
                 PerfFrame.Disabled
             }
-            onFrame(detection.handResult, detection.faceResult, timestampMs, bitmap.width, bitmap.height, perf)
+            stages.detected(timing, detection.handResult?.landmarks()?.isNotEmpty() == true)
+            onFrame(detection.handResult, detection.faceResult, timestampMs, bitmap.width, bitmap.height, perf.copy(timing = timing))
             frameIndex++
         } finally {
             imageProxy.close()

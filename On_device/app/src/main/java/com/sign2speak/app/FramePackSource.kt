@@ -41,6 +41,7 @@ private data class FramePackHeader(
  */
 class FramePackSource(
     private val context: Context,
+    private val stages: StageTracker,
     private val onFrame: (
         handResult: HandLandmarkerResult?,
         faceResult: FaceLandmarkerResult?,
@@ -118,6 +119,7 @@ class FramePackSource(
                             nextStreamIdx += framesToSkip
                         }
 
+                        val sample = android.os.SystemClock.elapsedRealtimeNanos()
                         readFully(input, pixelArray)
                         val currentFrameIdx = nextStreamIdx
                         nextStreamIdx++
@@ -132,7 +134,10 @@ class FramePackSource(
 
                         val perfTrial = PerfTrace.current
                         val observedNs = PerfTrace.now()
+                        val ready = android.os.SystemClock.elapsedRealtimeNanos()
+                        stages.frameReady(sample, ready)
                         val detection = detector.detect(bitmap, timestampMs)
+                        val timing = FrameTiming(sample, ready, android.os.SystemClock.elapsedRealtimeNanos())
                         if (!isRunning || runSeq.get() != currentRun) break
 
                         val perf = if (BuildConfig.TIMING_ENABLED) {
@@ -145,13 +150,14 @@ class FramePackSource(
                             PerfFrame.Disabled
                         }
 
+                        stages.detected(timing, detection.handResult?.landmarks()?.isNotEmpty() == true)
                         onFrame(
                             detection.handResult,
                             detection.faceResult,
                             timestampMs,
                             header.width,
                             header.height,
-                            perf,
+                            perf.copy(timing = timing),
                             bitmap,
                             currentFrameIdx + 1,
                             header.frameCount,

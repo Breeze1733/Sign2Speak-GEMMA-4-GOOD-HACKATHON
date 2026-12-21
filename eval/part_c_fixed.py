@@ -111,7 +111,10 @@ def main():
             if node.get("package") != PKG:
                 continue
             x, y, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
-            buttons[node.get("text")] = (str((x + right)//2), str((y + bottom)//2))
+            center = (str((x + right)//2), str((y + bottom)//2))
+            buttons[node.get("text")] = center
+            if node.get("content-desc") == START:
+                buttons[START] = center
         if not {"MUTE", "REPLAY", "FIXED M5", START} <= buttons.keys():
             raise RuntimeError("Mute the timing app and wait for replay to finish")
         return buttons
