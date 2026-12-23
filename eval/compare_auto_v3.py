@@ -4,7 +4,7 @@ from pathlib import Path
 from statistics import median
 
 
-ROOT = Path(__file__).resolve().parents[1] / "server/results/summaries"
+ROOT = Path(__file__).resolve().parent / "results/auto-v3/summaries"
 DEVICES = {
     "MatePad Pro": "matepad-pro-auto-v3",
     "M50": "teclast-m50-auto-v3",

@@ -20,7 +20,7 @@ It uses MediaPipe for hand/face detection and Gemma 4 E2B for gloss-to-sentence 
 
 ## Quick install (recommended)
 
-1. **Download** `Sign2Speak.apk` from the [GitHub Releases](../../releases/latest) page.
+1. **Download** `Sign2Speak.apk` from the [GitHub Releases](https://github.com/Pirodax/Sign2Speak-GEMMA-4-GOOD-HACKATHON/releases/latest) page.
 2. On your Android device, go to **Settings → Apps → Special app access → Install unknown apps** and allow your browser or file manager.
 3. Open the APK and tap **Install**.
 4. Launch **Sign2Speak**.
@@ -78,4 +78,4 @@ adb shell am start -n com.sign2speak.app/.MainActivity
 
 This app uses **Gemma 4** by Google.  
 Gemma is subject to the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).  
-See `NOTICE_GEMMA.txt` for the full notice.
+See [NOTICE_GEMMA.txt](../NOTICE_GEMMA.txt) for the full notice.

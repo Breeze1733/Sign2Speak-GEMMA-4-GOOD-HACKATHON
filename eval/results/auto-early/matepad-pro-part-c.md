@@ -30,7 +30,7 @@ AUTO 相对 P0 的累计等待减少 93.13%，比最快的固定策略 P1 多等
 ## 证据和限制
 
 - 共 104 次正式提交和 5 次预热。全部成功生成文本，71 次远程结果按 session_id、request_id 唯一匹配电脑记录，核对了输出、排队和推理时间。两组断网测试沿用同一个 AUTO 会话，第二组的切换计数延续第一组。
-- 固定五词试验只验证 M5，不能推断识别成功率或完整回放时延。[静态实验](matepad-pro-static-local-vs-edge.md)中正式回放没有提交。稳定组的端、云输出均未明确表达 sleep，成功生成不等同于译文完整。
+- 固定五词试验只验证 M5，不能推断识别成功率或完整回放时延。[静态实验](../static/matepad-pro-static-local-vs-edge.md)中正式回放没有提交。稳定组的端、云输出均未明确表达 sleep，成功生成不等同于译文完整。
 - 本轮未改变带宽、服务器负载或输入长度。不能据此推断其他设备或负载下的收益。原始测试过程中平板未卸载应用，结束时恢复了 Wi-Fi 和播报开关，并将应用切到后台。
-- [逐轮记录](summaries/matepad-pro-part-c-trials.csv) · [统计结果](summaries/matepad-pro-part-c-metrics.json) · [复测说明](../../eval/README.md) · [决策设计](../../On_device/PART_C.md)
+- [逐轮记录](summaries/matepad-pro-part-c-trials.csv) · [统计结果](summaries/matepad-pro-part-c-metrics.json) · [复测说明](../../README.md) · [决策设计](../../../docs/architecture/PART_C.md)
 - 本机原始数据保存在 `eval/runs/part-c-matepad-20261215`、`part-c-wifi-20261215` 和 `part-c-wifi25-20261215`。核验与备份目录为 `eval/runs/part-c-verified-20261215`，包含匹配的 PC 日志、计时包及其校验值。首组断网条件名 AUTO-wifi 对应 12 秒。

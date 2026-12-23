@@ -1,6 +1,6 @@
 # OPPO Find X9 Ultra 的 AUTO 组句与排队实验
 
-2026 年 12 月 17 日，PMA110，计时版应用源码对应 `253fd6d`。Cloud 是本机 Windows GPU 服务。重用[原五词静态实验](find-x9-ultra-local-edge-cloud-5-glosses.md)，没有重跑 P0、P1、P2。历史 P0、电脑 P1 中位数为 675.12 和 657.50 ms，来自不同批次的回放筛选，不能作为同期固定策略对照。
+2026 年 12 月 17 日，PMA110，计时版应用源码对应 `253fd6d`。Cloud 是本机 Windows GPU 服务。重用[原五词静态实验](../static/find-x9-ultra-local-edge-cloud-5-glosses.md)，没有重跑 P0、P1、P2。历史 P0、电脑 P1 中位数为 675.12 和 657.50 ms，来自不同批次的回放筛选，不能作为同期固定策略对照。
 
 ## 稳定 Wi-Fi
 
@@ -26,4 +26,4 @@
 
 本次验证了联网时的主动切换。首轮本地预热抬高了本地估计，连续选择电脑期间缺少本地新样本。建议首先分开冷启动和稳定推理样本，并在长时间未使用的路径上重新校准。未测整段手语识别或同期固定方案，不能据此宣称 AUTO 快于最佳固定策略。
 
-共 37 次正式提交和两次预热，35 次远程结果均与电脑日志按会话和请求编号匹配。[逐轮数据](summaries/oppo-find-x9-ultra-part-c-trials.csv) · [分组统计](summaries/oppo-find-x9-ultra-part-c-metrics.json) · [复测说明](../../eval/README.md)
+共 37 次正式提交和两次预热，35 次远程结果均与电脑日志按会话和请求编号匹配。[逐轮数据](summaries/oppo-find-x9-ultra-part-c-trials.csv) · [分组统计](summaries/oppo-find-x9-ultra-part-c-metrics.json) · [复测说明](../../README.md)

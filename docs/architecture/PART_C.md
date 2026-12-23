@@ -1,6 +1,6 @@
 # Part C · Android 与 Windows PC 的动态计算划分
 
-[AUTO 3.0 三设备真机对照](../server/results/devices-auto-v3.md)汇总 OPPO Find X9 Ultra、MatePad Pro 和 M50 的组句决策、故障恢复及 P2 分类回放。
+[AUTO 3.0 三设备真机对照](../../eval/results/auto-v3/devices-auto-v3.md)汇总 OPPO Find X9 Ultra、MatePad Pro 和 M50 的组句决策、故障恢复及 P2 分类回放。
 
 Cloud 只指局域网中的 Windows GPU 电脑。手机沿用 `edge_url` 和 `edge_token`，忽略原公网配置。在相机页点 Cloud，输入电脑的局域网地址和配对 token，检查服务再保存。地址变化需重新输入 token。仅在可信网络使用 HTTP。
 
@@ -61,7 +61,7 @@ PC 的单工作线程按 0.3 的权重更新成功推理的耗时均值 S。健�
 
 ### MatePad Pro 校准（2026-12-15）
 
-[静态实验报告](../server/results/matepad-pro-static-local-vs-edge.md)和[原始分轮记录](../server/results/summaries/matepad-pro-static-local-vs-edge-trials.csv)覆盖三种模式，每组去掉预热后有 5 次有效固定输入。XYAO-W00 的 GPU 首次生成在 110 秒内未返回，因此该型号在当前应用的所有本地 M5 路径均使用 CPU，包括 P0、本地回退与 AUTO。其他型号继续优先使用 GPU。
+[静态实验报告](../../eval/results/static/matepad-pro-static-local-vs-edge.md)和[原始分轮记录](../../eval/results/static/summaries/matepad-pro-static-local-vs-edge-trials.csv)覆盖三种模式，每组去掉预热后有 5 次有效固定输入。XYAO-W00 的 GPU 首次生成在 110 秒内未返回，因此该型号在当前应用的所有本地 M5 路径均使用 CPU，包括 P0、本地回退与 AUTO。其他型号继续优先使用 GPU。
 
 | 五词输入 | 本地 CPU | 电脑 P1 |
 |---|---:|---:|
@@ -69,14 +69,14 @@ PC 的单工作线程按 0.3 的权重更新成功推理的耗时均值 S。健�
 | 实测 P95 | 5233.32 ms | 768.52 ms |
 | 初始估计 | 5209.76 ms | 推理 572.83 ms + 其余 82.05 ms |
 
-电脑初始估计使用分别四舍五入的分项均值。[AUTO 真机实验](../server/results/matepad-pro-part-c.md)中，稳定网络下 30 次均选择 P1，累计等待比 P0 少 93.13%，比固定 P1 多 1.78%。六次断网均选择 P0。
+电脑初始估计使用分别四舍五入的分项均值。[AUTO 真机实验](../../eval/results/auto-early/matepad-pro-part-c.md)中，稳定网络下 30 次均选择 P1，累计等待比 P0 少 93.13%，比固定 P1 多 1.78%。六次断网均选择 P0。
 
 15 次正式视频回放均未产生提交。计时版在回放结束后按“清空并开始新一轮测量”，再按 FIXED M5，待返回后再开始下一轮。固定输入为 `hungry water sleep food thankyou`，触发标记为 `fixed_five`，走实际组句路由。单独统计此组，不能计入视频识别成功率或完整交互时延。
 
 ### 其他设备及在线更新
 
-- [手机与 PC 五词](../server/results/find-x9-ultra-local-edge-cloud-5-glosses.md) 预热后各 5 次。手机 P0 中位数 675.12 ms，PC P1 中位数 657.50 ms。PC 先验采用可相加的均值，推理 565.24 ms，其余 66.64 ms。两端差距不足以认定 PC 稳定更快。
-- [M50 四词](../server/results/teclast-m50-local-vs-cloud-mixed-lengths.md) 仅取平板 P0 中位数 25099.97 ms。见 [M50 两级 AUTO 实测](../server/results/teclast-m50-part-c-v2.md)。其他设备暂用手机先验。
+- [手机与 PC 五词](../../eval/results/static/find-x9-ultra-local-edge-cloud-5-glosses.md) 预热后各 5 次。手机 P0 中位数 675.12 ms，PC P1 中位数 657.50 ms。PC 先验采用可相加的均值，推理 565.24 ms，其余 66.64 ms。两端差距不足以认定 PC 稳定更快。
+- [M50 四词](../../eval/results/static/teclast-m50-local-vs-cloud-mixed-lengths.md) 仅取平板 P0 中位数 25099.97 ms。见 [M50 两级 AUTO 实测](../../eval/results/auto-early/teclast-m50-part-c-v2.md)。其他设备暂用手机先验。
 - 按 1–3、4–6、7+ 词分桶，EWMA 权重 0.3。固定五词只校准中间桶。稳定统计按设备、模型和后端存入 performance_v2。云端另区分地址、运行时和线程配置，M3 含模型摘要。RTT、队列、熔断和切换投票不跨启动复用。
 - 云端预计耗时 = 推理 + max(健康检查 RTT，历史通信开销) + 排队估计。旧服务以 max(队列深度 × 推理，历史排队) 估算排队。通信开销取客户端耗时扣除排队及推理后的非负值。超过 15 秒无云端样本且有新探测时，重新采用通信先验并忽略旧排队值，允许复试。
 - AUTO 前台每 5 秒探测，失败、模型版本不匹配或快照超过 15 秒时排除云端。首句以本地为基准，只有收益严格超过 100 ms 且超过当前预计耗时的 15% 才切换。当前路径不可用时立即改选。
@@ -84,13 +84,13 @@ PC 的单工作线程按 0.3 的权重更新成功推理的耗时均值 S。健�
 
 ## 验证与实验
 
-[MatePad Pro 3.0 增量实验](../server/results/matepad-pro-auto-v3.md)覆盖电脑排队、附加延迟、模拟带宽和重传、健康超时及 HTTP 503 回退。网络模拟只作用于指定实验设备，M3 数据来自静态 P2 回放。
+[MatePad Pro 3.0 增量实验](../../eval/results/auto-v3/matepad-pro-auto-v3.md)覆盖电脑排队、附加延迟、模拟带宽和重传、健康超时及 HTTP 503 回退。网络模拟只作用于指定实验设备，M3 数据来自静态 P2 回放。
 
-[OPPO 四策略同条件对照](../server/results/oppo-find-x9-ultra-part-c-v2.md)覆盖四轮负载变化。新版 AUTO 的预测 MAE 下降 34.1%，累计等待比 P0 多 3.30%。M50 的组句卸载优势不能直接套用到这台手机。
+[OPPO 四策略同条件对照](../../eval/results/auto-early/oppo-find-x9-ultra-part-c-v2.md)覆盖四轮负载变化。新版 AUTO 的预测 MAE 下降 34.1%，累计等待比 P0 多 3.30%。M50 的组句卸载优势不能直接套用到这台手机。
 
 仅 CPU 的 JVM 验证在 On_device 下执行 `.\gradlew.bat --offline :app:testDebugUnitTest -Psign2speakTiming=true`。模拟时钟、健康快照和组句结果，不绑定设备或服务器。
 
-下表为实验设计。已完成 MatePad Pro 固定五词对照及 Wi-Fi 断开与恢复实验。每个稳定条件预热后目标 30 次，单独记录预热和所有失败，固定视频、词元、风格和提交方式。连续场景内保留学习状态。见 [采集工具](../eval/README.md)。
+下表为实验设计。已完成 MatePad Pro 固定五词对照及 Wi-Fi 断开与恢复实验。每个稳定条件预热后目标 30 次，单独记录预热和所有失败，固定视频、词元、风格和提交方式。连续场景内保留学习状态。见 [采集工具](../../eval/README.md)。
 
 | 场景 | 控制与对照 | 观察 |
 |---|---|---|

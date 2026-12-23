@@ -77,4 +77,4 @@ python3 train_winner.py --data-dir ./asl_converted --output ./model_winner --epo
 
 > The model architecture is adapted from the 1st place solution of the [Kaggle ISLR 2023 competition](https://www.kaggle.com/competitions/asl-signs) by Hoyeol Sohn. We adapted it for an MVP context: reduced to 50 priority signs, local data pipeline (Parquet → NumPy), removed TPU/TFA dependencies, and lowered MAX_LEN for real-time inference.
 
-Original notebook: [`winner_solution/ISLR_1st_place_Hoyeol_Sohn.ipynb`](winner_solution/ISLR_1st_place_Hoyeol_Sohn.ipynb)
+Original notebook `winner_solution/ISLR_1st_place_Hoyeol_Sohn.ipynb` is not included in this repository.

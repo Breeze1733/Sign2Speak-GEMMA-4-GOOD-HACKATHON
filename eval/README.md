@@ -1,8 +1,8 @@
 # 评测工具链
 
-[Part C 动态划分](../On_device/PART_C.md) 的 Cloud 仅指 Windows PC。下面的示例 IP 请替换为电脑的实际局域网地址。AUTO 实验应提前准备端侧模型，在手机上选 AUTO 后用 `--mode auto` 标记实验。`--mode` 和 `--url` 只记录元数据，不会修改手机设置。
+[Part C 动态划分](../docs/architecture/PART_C.md) 的 Cloud 仅指 Windows PC。下面的示例 IP 请替换为电脑的实际局域网地址。AUTO 实验应提前准备端侧模型，在手机上选 AUTO 后用 `--mode auto` 标记实验。`--mode` 和 `--url` 只记录元数据，不会修改手机设置。
 
-把"手机上跑一遍"变成"可重复、可汇总、能写进报告"的数据。
+已有报告和核验过的 CSV、JSON 见[实验结果索引](results/README.md)。新采集的日志和中间文件放在 `eval/runs/`，Git 会忽略该目录。
 
 ## 组成
 
@@ -11,7 +11,8 @@
 | `run_trials.py` | 自动跑 N 次回放：点"清空并开始新一轮测量"→点 REPLAY→等待，同时开 collect.mjs |
 | `stats.py` | 把一次或多次运行的 `events.ndjson` 汇总成 `report.md` + `summary.csv` |
 | `join_server.py` | 把 App 日志和服务器 `p1.jsonl` 按 `request_id` 合并 |
-| `netem.md` | Part B 历史 Linux 环境记录，当前 Windows PC 实验不使用 |
+| [compare_auto_v3.py](compare_auto_v3.py) | 用三台设备的 AUTO 3.0 组句和 P2 回放记录重建对照表 |
+| [netem.md](../docs/archive/netem.md) | Part B 历史 Linux 环境记录，当前 Windows PC 实验不使用 |
 
 计时本身（`PerfTrace`）和原始采集（`performance-tools/collect.mjs`）是现成的，这里补的是编排、合并、统计、出表。
 

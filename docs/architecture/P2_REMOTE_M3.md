@@ -1,6 +1,6 @@
 # P2 远程分类客户端（Android）
 
-P2 把 M3（预处理 + TFLite 分类 + 8 次预测多数投票）和 M5（组句）放到服务器；手机保留 M1 采集、M2 关键点、M4 词元与断句、M6 呈现播报。协议见 `server/docs/P2_PROTOCOL.md`。
+P2 把 M3（预处理 + TFLite 分类 + 8 次预测多数投票）和 M5（组句）放到服务器；手机保留 M1 采集、M2 关键点、M4 词元与断句、M6 呈现播报。详见 [P2 协议](../../server/docs/P2_PROTOCOL.md)。
 
 ## 运行模式
 
@@ -55,7 +55,7 @@ P2 冷启动**不加载** 2.58 GB Gemma，也不构造本地 `SignRecognizer`；
 
 ## 运行
 
-1. 构建计时包：
+1. 在 `On_device/` 下构建计时包。
    ```powershell
    .\gradlew.bat :app:assembleDebug -Psign2speakTiming=true
    ```

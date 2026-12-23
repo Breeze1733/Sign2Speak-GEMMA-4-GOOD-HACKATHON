@@ -87,4 +87,4 @@ adb logcat -s S2S_PERF
 
 - 手机侧事件：logcat tag `S2S_PERF`（trial 2、trial 3）
 - 服务端请求：`/opt/sign2speak/logs/p1.jsonl`
-- 帧包与清单：[testdata/manifest.csv](../../testdata/manifest.csv)
+- 帧包与清单：[testdata/manifest.csv](../../../testdata/manifest.csv)

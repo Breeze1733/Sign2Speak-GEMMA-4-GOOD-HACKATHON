@@ -1,6 +1,20 @@
 # Gemma Sign2Speak v1.0
 
-**Real-time American Sign Language (ASL) interpreter running fully on-device.**
+**Real-time American Sign Language (ASL) interpreter with offline Android support and optional remote inference.**
+
+## 端云划分实验
+
+看实验结论可从 [AUTO 3.0 三设备对照](eval/results/auto-v3/devices-auto-v3.md) 和 [小米 MI 8 UD 补测](eval/results/auto-v3/xiaomi-mi-8-ud-auto-v3.md) 开始。其他报告和数据见[实验结果索引](eval/results/README.md)。
+
+| 任务 | 入口 |
+| --- | --- |
+| 了解计算划分 | [P1 远程组句](docs/architecture/P1_REMOTE_CLIENT.md) · [P2 远程分类与组句](docs/architecture/P2_REMOTE_M3.md) · [AUTO 动态划分](docs/architecture/PART_C.md) |
+| 搭建实验环境 | [Android 计时版](On_device/performance-tools/README.md) · [Windows 局域网节点](server/EDGE.md) · [Linux 云端部署](server/deploy/README.md) |
+| 复现实验 | [测试素材与帧包](testdata/README.md) · [静态划分](eval/static/README.md) · [采集与统计](eval/README.md) |
+
+## 项目资料
+
+[Android 安装](docs/INSTALL.md) · [手语词表](docs/Sign2Speak_Vocabulary.pdf) · [PC 原型](sign2speak-PC-version/README-PC-version.md) · [模型训练](sign2speak-training/README-pinepline-training.md) · [历史资料](docs/archive/)
 
 ---
 
@@ -26,9 +40,7 @@
 
 > Tested on **Pixel 7a (Android 13)** — 8 GB RAM recommended
 
-See [README_INSTALL.md](README_INSTALL.md) for ADB fallback instructions and usage details.
-
-For the Android timing build, see [真机性能测试](On_device/performance-tools/README.md).
+See [installation guide](docs/INSTALL.md) for ADB fallback instructions and usage details.
 
 ---
 
